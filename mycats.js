@@ -1,7 +1,8 @@
 // 🐱 加入你的猫：在网页里选照片 → 在你自己的浏览器里处理 → 生成照片花和花瓣猫脸
 // 照片不会上传：处理用的是你设备的算力，结果只存在这个浏览器里（IndexedDB），随时可以清除。
 
-import { BREEDS, EYES, makeSpec, drawCat, photoColors } from './qcat.js?v=4';
+import { BREEDS, EYES, makeSpec, drawCat } from './qcat.js?v=5';
+import { analyzeCat } from './analyze.js?v=5';
 
 // ================= 使用统计：只发数字（打开次数、生成次数、猫和照片的数量），不发名字和照片 =================
 const STATS = 'https://merry-catmas-stats.cf-scholaros-overflow.workers.dev/hit';
@@ -50,7 +51,7 @@ let worker = null, ready = null, seq = 0;
 const waiting = new Map();
 function startWorker() {
   if (ready) return ready;
-  worker = new Worker('./photo-worker.js?v=4');
+  worker = new Worker('./photo-worker.js?v=5');
   worker.onmessage = (e) => { const w = waiting.get(e.data.id); if (w) { waiting.delete(e.data.id); e.data.error ? w.fail(new Error(e.data.error)) : w.ok(e.data); } };
   ready = call({ type: 'init' });
   return ready;
@@ -267,7 +268,7 @@ export function setupPanel({ myCats = [] }) {
   const entries = [];
 
   function addCat() {
-    const ent = { files: [], face: 0, breed: 'photo', eyes: null, long: null, kitten: false, photoFur: null, photoAccent: null };
+    const ent = { files: [], face: 0, breed: 'photo', eyes: null, long: null, kitten: false, auto: null, analyzing: false, token: 0 };
     const card = document.createElement('div');
     card.className = 'cat';
     card.innerHTML = `
@@ -287,14 +288,14 @@ export function setupPanel({ myCats = [] }) {
     const EYE_OPTS = [...Object.entries(EYES).map(([k, v]) => [k, [k, k], v]), ['异色', ['蓝', '黄'], 'linear-gradient(90deg,#6fa6e0 50%,#e2c23a 50%)']];
     const curSpec = () => {
       const b = BREEDS.find((x) => x.id === ent.breed);
-      return makeSpec(ent.breed, { eyes: ent.eyes || b.eyes, long: ent.long ?? !!b.long, kitten: ent.kitten, photoFur: ent.photoFur, photoAccent: ent.photoAccent });
+      return makeSpec(ent.breed, { eyes: ent.eyes || (ent.breed === 'photo' && ent.auto ? null : b.eyes), long: ent.long ?? !!b.long, kitten: ent.kitten, auto: ent.auto });
     };
     const renderQ = () => {
       const sp = curSpec();
       qprev.innerHTML = drawCat(sp, 'pv' + Math.random().toString(36).slice(2, 7));
-      qnote.textContent = ent.breed === 'photo' ? (ent.photoFur ? '已按照片配色' : '选照片后自动配色') : BREEDS.find((x) => x.id === ent.breed).name;
+      qnote.textContent = ent.breed === 'photo' ? (ent.analyzing ? '识别中…' : ent.auto ? '识别为：' + ent.auto.label : '选照片后自动识别') : BREEDS.find((x) => x.id === ent.breed).name;
       brEl.innerHTML = BREEDS.map((b) => `<span data-id="${b.id}" class="${b.id === ent.breed ? 'on' : ''}">${b.name}</span>`).join('');
-      const curEyes = (ent.eyes || BREEDS.find((x) => x.id === ent.breed).eyes).join();
+      const curEyes = sp.eyes.join();
       eyEl.innerHTML = EYE_OPTS.map(([k, pair, col]) => `<span data-e="${pair.join()}" class="${pair.join() === curEyes ? 'on' : ''}"><i style="background:${col}"></i>${k}</span>`).join('');
       moreEl.querySelector('[data-k=long]').className = sp.long ? 'on' : '';
       moreEl.querySelector('[data-k=kitten]').className = ent.kitten ? 'on' : '';
@@ -311,8 +312,18 @@ export function setupPanel({ myCats = [] }) {
     const updatePhotoColors = async () => {
       const f = ent.files[ent.face];
       if (!f) return;
-      try { const pc = await photoColors(f.file); ent.photoFur = pc.fur; ent.photoAccent = pc.accent; } catch (err) {}
-      renderQ();
+      // 用正脸照 + 最多 3 张其他照片，识别毛色和花纹（第一次会下载约 10 MB 的识别模型）
+      const my = ++ent.token;
+      ent.analyzing = true; renderQ();
+      try {
+        await startWorker();
+        const pick = [ent.files[ent.face], ...ent.files.filter((_, k) => k !== ent.face).slice(0, 3)];
+        const bmps = await Promise.all(pick.map((x) => decode(x.file)));
+        const r = await analyzeCat(bmps, 0, detectCat, segmentCat);
+        bmps.forEach((b) => b.close());
+        if (my === ent.token) ent.auto = r;
+      } catch (err) { console.warn('识别失败', err); }
+      if (my === ent.token) { ent.analyzing = false; renderQ(); }
     };
     ent.renderQ = renderQ; ent.curSpec = curSpec;
     const input = card.querySelector('input[type=file]'), thumbs = card.querySelector('.thumbs');
@@ -392,7 +403,8 @@ export function setupPanel({ myCats = [] }) {
           img.close();
         }
         const b = BREEDS.find((x) => x.id === ent.breed);
-        const q = { breed: ent.breed, opts: { eyes: ent.eyes || b.eyes, long: ent.long ?? !!b.long, kitten: ent.kitten, photoFur: ent.photoFur, photoAccent: ent.photoAccent } };
+        const sp = curSpecOf(ent);
+        const q = { breed: ent.breed, opts: { eyes: sp.eyes, long: sp.long, kitten: ent.kitten, auto: ent.breed === 'photo' ? ent.auto : null } };
         if (photos.length && face) out.push({ name, photos, face, facePhoto, q });
         else if (photos.length) out.push({ name, photos, face: await makeFaceFallback(), facePhoto: 0, q });
       }
@@ -412,6 +424,7 @@ export function setupPanel({ myCats = [] }) {
   addCat();
   return { open: () => el.classList.add('open') };
 }
+const curSpecOf = (ent) => ent.curSpec();
 function confirmDel(t) {
   if (t.dataset.sure) return true;
   t.dataset.sure = '1'; t.textContent = '确认删除？';

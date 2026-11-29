@@ -7,7 +7,7 @@ export const EYES = {
 };
 
 export const BREEDS = [
-  { id: 'photo', name: '按照片配色', fur: '#d9d2cc', edge: '#ada39b', pattern: 'solid', eyes: ['黄', '黄'] },
+  { id: 'photo', name: '自动识别', fur: '#d9d2cc', edge: '#ada39b', pattern: 'solid', eyes: ['黄', '黄'] },
   { id: 'bsh-blue', name: '英短蓝', fur: '#8e98ad', edge: '#68728a', pattern: 'solid', eyes: ['橙', '橙'], chubby: true },
   { id: 'bsh-gold', name: '英短金渐层', fur: '#f2dcaa', edge: '#c9a66b', pattern: 'shaded', stripe: '#b98d52', eyes: ['绿', '绿'], chubby: true },
   { id: 'ash', name: '美短', fur: '#dfe1e6', edge: '#a9adb6', pattern: 'tabby', stripe: '#4a4d55', eyes: ['绿', '绿'] },
@@ -33,9 +33,10 @@ export const shade = (c, k) => { const [r, g, b] = hex(c); return toHex(r * k, g
 export function makeSpec(breedId, opts = {}) {
   const b = BREEDS.find((x) => x.id === breedId) || BREEDS[0];
   const s = { ...b, ...opts };
-  if (breedId === 'photo' && opts.photoFur) {                 // 按照片配色：主毛色来自照片
-    s.fur = opts.photoFur; s.edge = shade(opts.photoFur, 0.78);
-    if (opts.photoAccent && lum(opts.photoAccent) > lum(opts.photoFur) + 45) s.accent = opts.photoAccent;
+  if (breedId === 'photo' && opts.auto) {                     // 自动识别：毛色、花纹来自照片（analyze.js）
+    const a = opts.auto;
+    Object.assign(s, { fur: a.fur, edge: shade(a.fur, lum(a.fur) > 200 ? 0.86 : 0.75), pattern: a.pattern, accent: a.accent, stripe: a.stripe, patches: a.patches, chubby: !!a.chubby });
+    if (!opts.eyes && a.eye) s.eyes = [a.eye, a.eye];
   }
   s.eyeColors = (s.eyes || ['黄', '黄']).map((e) => EYES[e] || e);
   return s;
