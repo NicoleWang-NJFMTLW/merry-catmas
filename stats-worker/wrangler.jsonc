@@ -1,0 +1,8 @@
+{
+  "name": "merry-catmas-stats",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-11",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "merry-catmas-stats", "database_id": "ffc0bca2-105c-424d-b887-30f10f456a67" }
+  ]
+}

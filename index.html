@@ -1,0 +1,1650 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Catmas</title>
+<style>
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: linear-gradient(180deg, #a3a9c9 0%, #bdb0d0 22%, #dcb6cc 40%, #f2bcc0 52%, #f8cdb9 60%, #efdcdf 70%, #f2eaef 85%, #f7f4f8 100%);
+    font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+  }
+  canvas { display: block; position: relative; z-index: 1; }
+  canvas.hover { cursor: pointer; }
+  #halo {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(circle at 50% 58%, rgba(255, 244, 228, 0.95) 0, rgba(255, 228, 204, 0.75) 7vh, rgba(255, 214, 196, 0) 22vh),
+      radial-gradient(ellipse 60% 38% at 50% 58%, rgba(255, 206, 190, 0.7), rgba(255, 200, 196, 0) 70%);
+  }
+  #clouds { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  #clouds i {
+    position: absolute; display: block; border-radius: 50%;
+    filter: blur(22px); opacity: .75;
+    animation: drift 90s linear infinite alternate;
+  }
+  @keyframes drift { from { transform: translateX(-4vw); } to { transform: translateX(4vw); } }
+  #paper {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    opacity: .22; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.45  0 0 0 0 0.5  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  #mist {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 18vh; z-index: 2; pointer-events: none;
+    background: linear-gradient(180deg, rgba(244, 238, 243, 0) 0%, rgba(244, 238, 243, 0.35) 55%, rgba(248, 245, 249, 0.75) 100%);
+  }
+  /* 夜晚版：深蓝紫夜空 + 星星 + 月光（白天版的天空、落日、晚霞渐隐） */
+  #nightsky {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 1.8s ease;
+    background:
+      radial-gradient(circle at 72% 16%, rgba(255, 246, 236, 0.95) 0, rgba(255, 240, 230, 0.9) 2.6vh, rgba(230, 215, 255, 0.25) 4vh, rgba(200, 190, 255, 0) 16vh),
+      radial-gradient(ellipse 55% 30% at 50% 62%, rgba(255, 180, 210, 0.22), rgba(255, 180, 210, 0) 70%),
+      linear-gradient(180deg, #0a0b20 0%, #15153a 30%, #2a2050 52%, #43305c 62%, #3a2f4f 72%, #2f2a42 86%, #3b3450 100%);
+  }
+  #nightsky::after {
+    content: ''; position: absolute; inset: 0 0 40% 0; opacity: .85;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 27% 8%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 41% 24%, #fff, transparent), radial-gradient(1px 1px at 58% 12%, #ffe, transparent),
+      radial-gradient(1.6px 1.6px at 86% 30%, #fff, transparent), radial-gradient(1px 1px at 93% 9%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 6% 40%, #fff, transparent), radial-gradient(1px 1px at 34% 44%, #fde, transparent),
+      radial-gradient(1.3px 1.3px at 66% 36%, #fff, transparent), radial-gradient(1px 1px at 79% 50%, #fff, transparent),
+      radial-gradient(1px 1px at 18% 60%, #fff, transparent), radial-gradient(1.2px 1.2px at 50% 4%, #fff, transparent);
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .55; } to { opacity: .95; } }
+  #halo, #clouds, #paper { transition: opacity 1.8s ease; }
+  body.night #nightsky { opacity: 1; }
+  body.night #halo, body.night #clouds { opacity: 0; }
+  body.night #paper { opacity: .08; }
+  #mist { transition: opacity 1.8s ease; }
+  body.night #mist { opacity: .25; }
+  #blackout { position: fixed; inset: 0; background: #05050f; z-index: 3; pointer-events: none; opacity: 0; }
+  body.night #title h1 {
+    background: linear-gradient(90deg, #ffd3e2, #ffe8c4 50%, #e2d4ff);
+    -webkit-background-clip: text; background-clip: text;
+    filter: drop-shadow(0 0 4px rgba(255, 190, 220, 0.9)) drop-shadow(0 0 18px rgba(255, 170, 210, 0.6));
+  }
+  #nbtn { right: 98px; }
+  #cbtn { right: 140px; }
+  #title {
+    position: fixed; left: 0; right: 0; bottom: 3vh; z-index: 3;
+    text-align: center; pointer-events: none; opacity: 0;
+  }
+  #title h1 {
+    margin: 0; font-weight: 400; font-style: italic;
+    font-family: "Didot", "Bodoni 72", Georgia, serif;
+    font-size: clamp(26px, max(3.6vw, 3.4vh), 72px); letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #95506f, #a8783f 50%, #6f5f98);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 3px rgba(255, 250, 251, 1)) drop-shadow(0 0 14px rgba(255, 248, 250, 0.95));   /* 奶白色柔光，让字从花上浮出来 */
+  }
+  .pill {
+    position: fixed; top: 14px; z-index: 4; width: 34px; height: 34px; padding: 0;
+    border-radius: 50%; font-size: 15px; line-height: 32px; text-align: center;
+    background: rgba(255, 246, 244, 0.3); color: #8d6b7c;
+    border: 1px solid rgba(168, 106, 134, 0.18); opacity: .6;
+    cursor: pointer; backdrop-filter: blur(6px); transition: opacity .3s, background .3s;
+  }
+  .pill:hover { opacity: 1; }
+  #replay { right: 14px; }
+  body.rec .pill { display: none; }   /* 录制视频时隐藏按钮 */
+  #gbtn { right: 56px; }
+  #gbtn.on { opacity: .95; background: rgba(255, 214, 226, 0.65); }
+  #toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 12;
+    background: rgba(255, 250, 248, 0.85); color: #8d5f74; padding: 8px 18px; border-radius: 999px;
+    font-size: 14px; letter-spacing: .08em; opacity: 0; transition: opacity .4s; pointer-events: none;
+    box-shadow: 0 6px 24px rgba(120, 70, 90, 0.15);
+  }
+  #toast.show { opacity: 1; }
+  /* 猫脸旁边的拍立得 */
+  #catcard {
+    position: fixed; right: 6vw; top: 50%; z-index: 3; pointer-events: none;
+    width: min(20vw, 260px); background: #fffdfb; padding: 10px 10px 0;
+    box-shadow: 0 18px 50px rgba(120, 70, 90, 0.25);
+    transform: translateY(-50%) rotate(4deg) scale(.92); opacity: 0;
+    transition: opacity .9s ease, transform .9s ease;
+  }
+  #catcard.show { opacity: 1; transform: translateY(-50%) rotate(4deg) scale(1); }
+  #catcard img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #f6e3e6; }
+  #catcard .nm { text-align: center; padding: 8px 0 12px; color: #8d5f74; font-family: "Snell Roundhand", "Bradley Hand", "Songti SC", cursive; font-size: 26px; }
+  /* 拍立得大图 */
+  #viewer {
+    position: fixed; inset: 0; z-index: 10; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(248, 232, 236, 0.72);
+  }
+  #viewer.open { display: flex; }
+  #viewer .card {
+    background: #fffdfb; padding: 14px 14px 0;
+    box-shadow: 0 24px 70px rgba(120, 70, 90, 0.28);
+    transform: rotate(-1.5deg); animation: pop .35s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: rotate(-1.5deg) scale(.9); } }
+  #viewer img { display: block; max-width: min(70vw, 900px); max-height: 70vh; }
+  #viewer .cap { text-align: center; padding: 10px 0 14px; color: #8d5f74; }
+  #viewer .nm { font-family: "Snell Roundhand", "Bradley Hand", "Songti SC", cursive; font-size: 30px; }
+  #viewer .ct { display: block; font-size: 12px; letter-spacing: .2em; color: #b393a2; margin-top: 2px; }
+  #viewer .nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 52px; height: 52px; border-radius: 50%; border: none;
+    background: rgba(255, 250, 248, 0.7); color: #a86a86; font-size: 30px; cursor: pointer;
+  }
+  #viewer .prev { left: 4vw; } #viewer .next { right: 4vw; }
+  #viewer .nav:hover { background: #fff; }
+  /* 手势：只显示当前手势的小标签（摄像头画面不显示） */
+  #camvideo { position: fixed; left: -10px; top: -10px; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+  #cam {
+    position: fixed; right: 18px; bottom: 16px; z-index: 6; display: none;
+    text-align: right; color: #8d6b7c; letter-spacing: .05em;
+  }
+  #cam.on { display: block; }
+  #cam .lbl { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 246, 244, 0.3); opacity: .75; }
+  #cam .legend { margin-top: 4px; font-size: 11px; opacity: .6; line-height: 1.6; transition: opacity 2s; }
+  #cam .legend.hide { opacity: 0; }
+  #cursor {
+    position: fixed; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; z-index: 11;
+    border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, #fff 0 25%, rgba(255, 230, 200, 0.9) 32%, rgba(255, 200, 215, 0) 70%);
+    box-shadow: 0 0 18px 6px rgba(255, 220, 230, 0.7);
+    transition: opacity .3s, scale .15s;
+  }
+  #cursor.on { opacity: 1; }
+  #cursor.pinch { scale: .55; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="clouds">
+  <i style="left:-8%;top:16%;width:46%;height:5%;background:#e8b7cf;animation-duration:110s"></i>
+  <i style="left:30%;top:9%;width:38%;height:4%;background:#cdb6dd;opacity:.6;animation-duration:140s"></i>
+  <i style="left:58%;top:20%;width:50%;height:6%;background:#f2b8c4;animation-duration:95s"></i>
+  <i style="left:6%;top:33%;width:36%;height:4%;background:#f7c2bd;opacity:.7;animation-duration:120s"></i>
+  <i style="left:62%;top:38%;width:34%;height:3.5%;background:#fbcfbf;opacity:.7;animation-duration:100s"></i>
+  <i style="left:24%;top:44%;width:52%;height:3%;background:#fde0cc;opacity:.8;animation-duration:150s"></i>
+</div>
+<div id="halo"></div>
+<div id="nightsky"></div>
+<div id="paper"></div>
+<div id="mist"></div>
+<button id="replay" class="pill" title="重播">↻</button>
+<button id="gbtn" class="pill" title="开启手势">✋</button>
+<button id="nbtn" class="pill" title="切换到夜晚">🌙</button>
+<button id="cbtn" class="pill" title="加入你的猫">🐱</button>
+<div id="toast"></div>
+<div id="catcard"><img alt=""><div class="nm"></div></div>
+<div id="viewer">
+  <button class="nav prev">‹</button>
+  <div class="card"><img alt=""><div class="cap"><span class="nm"></span><span class="ct"></span></div></div>
+  <button class="nav next">›</button>
+</div>
+<video id="camvideo" playsinline muted></video>
+<div id="cam">
+  <div class="lbl">正在启动…</div>
+  <div class="legend">🖐 散开　✊ 聚合　☝️ 左右转树<br>✌️ 猫脸 / 下一只　🤏 摘照片</div>
+</div>
+<div id="cursor"></div>
+<div id="blackout"></div>
+<div id="title"><h1>Merry Catmas</h1></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { loadMyCats, setupPanel, track } from './mycats.js';
+
+// ================= 基础场景 =================
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+const REC = new URLSearchParams(location.search).has('record');   // ?record：录制视频模式，由 Python 一帧一帧推进
+const DPR = REC ? 1 : Math.min(window.devicePixelRatio, 1.5);      // 最多 1.5 倍像素，减轻显卡压力
+renderer.setPixelRatio(DPR);
+renderer.setSize(innerWidth, innerHeight);
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const FOV = 45;
+const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(0, 2.2, 20.5);
+
+const params = new URLSearchParams(location.search);
+const NO_PHOTO = params.has('nophoto');   // 检查用：不加载照片，猫脸用假数据
+const rand = (a, b) => a + Math.random() * (b - a);
+const lerp = THREE.MathUtils.lerp;
+const ss = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
+const gss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+const projScale = () => innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+const isSmall = Math.min(innerWidth, innerHeight) < 700;
+const TAU = Math.PI * 2;
+
+const shared = {
+  uTime: { value: 0 },
+  uPR: { value: DPR },
+  uScale: { value: projScale() },
+  uFog: { value: new THREE.Color('#e6c4c8') },
+  uWind: { value: 0.35 },
+  uDrift: { value: 0 },
+  uForm: { value: 0 },       // 满天花 0 ⇄ 1 花树
+  uFace: { value: 0 },       // 花花猫脸 0 → 1
+  uSwap: { value: 1 },       // 换另一只猫的脸 0 → 1
+  uTreeRot: { value: 0 },
+  uSkyRot: { value: 0 },
+  uStar: { value: 0 },
+  uNearFade: { value: 1 },
+  uNight: { value: 0 },      // 白天 0 ⇄ 1 夜晚
+  uReveal: { value: 1 },     // 开场：花一朵朵亮起来 0→1
+  uYaw: { value: 0 },        // 猫脸左右转动的角度
+};
+
+// ================= 花材 =================
+//  0 白桔梗  1 粉桔梗  2 绿桔梗  3 粉玫瑰
+//  4 浅紫玫瑰 5 白荔枝  6 黑巴克拉 7 巧克力波斯菊
+//  8 烟灰紫玫瑰 9 银叶菊 10 尤加利 11 满天星
+const F = { eWhite:0, ePink:1, eGreen:2, rPink:3, rLav:4, rLychee:5, rBlack:6, cosmos:7, rSmoky:8, dusty:9, euca:10, gyps:11 };
+function weighted(table) {
+  const total = table.reduce((s, [, w]) => s + w, 0);
+  return () => { let r = Math.random() * total; for (const [k, w] of table) { if ((r -= w) <= 0) return k; } return table[0][0]; };
+}
+const any = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const treePick  = weighted([[F.ePink,20],[F.eWhite,14],[F.eGreen,13],[F.rPink,12],[F.rLav,10],[F.rLychee,10],[F.euca,9],[F.dusty,6],[F.gyps,6],[F.rSmoky,4],[F.cosmos,1.2],[F.rBlack,0.8]]);
+const innerPick = weighted([[F.euca,10],[F.dusty,6],[F.eGreen,6],[F.gyps,3]]);
+const fieldPick = weighted([[F.euca,12],[F.dusty,8],[F.gyps,10],[F.eGreen,9],[F.ePink,10],[F.eWhite,9],[F.rPink,7],[F.rLav,7],[F.rLychee,6],[F.rSmoky,3],[F.cosmos,1.5],[F.rBlack,1]]);
+const hedgePick = weighted([[F.euca,14],[F.dusty,10],[F.eGreen,10],[F.gyps,9],[F.ePink,9],[F.eWhite,8],[F.rPink,6],[F.rLav,7],[F.rLychee,5],[F.rSmoky,3]]);
+const frontPick = weighted([[F.rPink,10],[F.ePink,9],[F.rLychee,8],[F.eWhite,7],[F.rLav,7],[F.eGreen,6],[F.euca,8],[F.gyps,5],[F.dusty,4]]);
+const PETAL_STYLES = [F.ePink, F.rLychee, F.rLav, F.eWhite, F.rPink];
+
+// ================= 静态花层（花海、灌木、近景花框）=================
+function flowerLayer(list, tex, opt) {
+  const n = list.length;
+  const P = new Float32Array(n * 3), I = new Float32Array(n), S = new Float32Array(n), R = new Float32Array(n), D = new Float32Array(n);
+  list.forEach((f, i) => { P[i*3] = f.x; P[i*3+1] = f.y; P[i*3+2] = f.z; I[i] = f.idx; S[i] = f.size; R[i] = rand(-Math.PI, Math.PI); D[i] = Math.random(); });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  g.setAttribute('aIdx', new THREE.BufferAttribute(I, 1));
+  g.setAttribute('aSize', new THREE.BufferAttribute(S, 1));
+  g.setAttribute('aRot', new THREE.BufferAttribute(R, 1));
+  g.setAttribute('aSeed', new THREE.BufferAttribute(D, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: {
+      ...shared,
+      uAtlas: { value: tex },
+      uFogNear: { value: opt.fogNear }, uFogFar: { value: opt.fogFar },
+      uTint: { value: opt.tint ?? 0.35 }, uAlpha: { value: opt.alpha ?? 1 },
+      uSoft: { value: opt.soft ? 1 : 0 }, uSway: { value: opt.sway ?? 1 },
+      uNearOn: { value: opt.nearFade ? 1 : 0 },
+    },
+    transparent: true,
+    depthWrite: !opt.soft,
+    vertexShader: /* glsl */`
+      attribute float aIdx, aSize, aRot, aSeed;
+      uniform float uTime, uPR, uScale, uFogNear, uFogFar, uSway, uWind, uNearFade, uNearOn;
+      varying float vIdx, vRot, vFog, vNear, vTreeLit;
+      void main() {
+        vec3 p = position;
+        float wave = sin(uTime * 0.9 + p.x * 0.35 + p.z * 0.2 + aSeed * 3.0);
+        p.x += wave * 0.08 * uSway * (1.0 + uWind * 3.0);
+        p.y += wave * 0.03 * uSway * (1.0 + uWind * 1.5);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = aSize * uPR * uScale / -mv.z;
+        vIdx = aIdx;
+        vRot = aRot + sin(uTime * 0.9 + aSeed * 6.0) * 0.1 * uSway;
+        vFog = smoothstep(uFogNear, uFogFar, -mv.z);
+        vNear = uNearOn * uNearFade * smoothstep(6.0, 8.0, position.z);
+        float dt = length(position.xz - vec2(0.0, ${TREE_Z.toFixed(2)}));
+        vTreeLit = exp(-dt * dt / 30.0);                                 // 离花树越近，越被树的光照亮
+      }
+    `,
+    fragmentShader: /* glsl */`
+      uniform sampler2D uAtlas;
+      uniform vec3 uFog;
+      uniform float uTint, uAlpha, uSoft, uFace, uNight;
+      varying float vIdx, vRot, vFog, vNear, vTreeLit;
+      void main() {
+        vec2 pc = gl_PointCoord - 0.5;
+        float c = cos(vRot), s = sin(vRot);
+        vec2 uv = mat2(c, -s, s, c) * pc + 0.5;
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+        float col = mod(vIdx, 4.0), row = floor(vIdx / 4.0);
+        vec4 t = texture2D(uAtlas, vec2((col + uv.x) / 4.0, 1.0 - (row + uv.y) / 3.0));
+        float a;
+        if (uSoft > 0.5) { a = t.a; if (a < 0.02) discard; }
+        else { if (t.a < 0.45) discard; a = 1.0; }
+        vec3 rgb = mix(t.rgb, uFog, vFog * uTint);
+        if (uSoft < 0.5) {   // 只给清晰的花加积雪，虚化的花（近景花框、远处灌木）不加
+        float capY = gl_PointCoord.y - 0.5;                                 // 画面上的上下（不随花旋转）
+          float cap = smoothstep(-0.04, -0.34, capY);
+          vec2 cell = gl_PointCoord * 18.0;
+          float rnd = fract(sin(dot(floor(cell), vec2(12.9898, 78.233)) + vIdx * 7.0) * 43758.5453);
+          float spark = step(0.97, rnd) * smoothstep(0.35, 0.0, length(fract(cell) - 0.5));   // 小圆点，不是方块
+          rgb = mix(rgb, vec3(0.97, 0.98, 1.0), cap * 0.42) + spark * cap * 0.25;   // 积雪
+        }
+        a *= (1.0 - vFog) * uAlpha * (1.0 - vNear) * (1.0 - 0.4 * uFace);   // 猫脸出现时，花海和灌木变淡
+        if (a < 0.02) discard;
+        vec3 night = rgb * vec3(0.5, 0.48, 0.66) * (0.55 + 0.9 * vTreeLit) + vec3(0.2, 0.08, 0.14) * vTreeLit;   // 夜色 + 树的暖粉光
+        gl_FragColor = vec4(mix(rgb, night, uNight), a);
+      }
+    `,
+  });
+  const pts = new THREE.Points(g, m);
+  pts.frustumCulled = false;
+  pts.renderOrder = opt.order;
+  scene.add(pts);
+}
+
+const TREE_H = 9.0, TREE_BOTTOM = -3.4, TREE_R = 3.0;
+const TREE_Z = 2.5;   // 树往镜头方向挪近的距离
+const GROUND = -3.7;
+const FACE_S = 3.4, FACE_Y = 0.35, FACE_Z = 1.6, FACE_DEPTH = 2.4;   // 猫脸的大小、高度、前后位置、厚度
+const GOLD = Math.PI * (3 - Math.sqrt(5));
+const byDepth = (a, b) => a.z - b.z;
+
+// 地面花海
+const fieldList = [];
+const FIELD = isSmall ? 1300 : 2300;
+while (fieldList.length < FIELD) {
+  const x = rand(-24, 24), z = rand(-18, 9.5);
+  const d = Math.hypot(x, (z - TREE_Z) * 1.3);
+  if (d < 2.4) continue;
+  fieldList.push({ x, y: GROUND + rand(-0.1, 0.15), z, idx: fieldPick(), size: rand(0.38, 0.68) });
+}
+// 树下的"花裙"：一圈微微隆起的花，让树像长在花丛里
+const skirtPick = weighted([[F.ePink,9],[F.eWhite,8],[F.rPink,6],[F.rLychee,5],[F.rLav,5],[F.eGreen,7],[F.euca,12],[F.gyps,8],[F.dusty,7],[F.rSmoky,2]]);
+{
+  // 越靠近树干越密、往外慢慢变稀；边缘不规则；一簇一簇地长
+  const wobble = (a) => 1 + 0.22 * Math.sin(3 * a + 1.3) + 0.12 * Math.sin(5 * a + 0.4);
+  const N = isSmall ? 320 : 520;
+  for (let c = 0; c < N / 8; c++) {
+    const a = rand(-Math.PI, Math.PI);
+    const r = (1.5 + 4.2 * Math.pow(Math.random(), 1.7)) * wobble(a);
+    const cx = Math.cos(a) * r, cz = Math.sin(a) * r * 0.9 + TREE_Z;
+    const n = Math.round(rand(4, 12) * (r < 3 ? 1.3 : 0.8));
+    for (let k = 0; k < n; k++) {
+      const x = cx + rand(-0.55, 0.55), z = cz + rand(-0.45, 0.45);
+      const d = Math.hypot(x, (z - TREE_Z) / 0.9);
+      if (d < 1.4) continue;
+      const lift = Math.max(0, 3.0 - d) * 0.12;                        // 只有贴近树根的地方微微隆起
+      fieldList.push({ x, y: GROUND + 0.05 + lift + rand(-0.05, 0.08), z, idx: skirtPick(), size: rand(0.42, 0.8) * (d < 3 ? 1.1 : 0.9) });
+    }
+  }
+}
+fieldList.sort(byDepth);
+
+// 中景灌木丛
+const hedgeList = [], hedgeLeafList = [];
+const hedgeTop = (x) => GROUND + 0.6 + THREE.MathUtils.smoothstep(Math.abs(x), 4.2, 15) * 6.4;
+const BUSHES = [];
+for (const side of [-1, 1]) {
+  for (let x = 4.6; x < 25; x += rand(1.4, 2.4)) BUSHES.push({ cx: side * x, z: rand(-10.5, -5), rx: rand(1.3, 2.3), top: hedgeTop(side * x) + rand(-0.4, 0.5) });
+}
+const PER_BUSH = Math.round((isSmall ? 1700 : 3000) / BUSHES.length);
+for (const b of BUSHES) {
+  const h = b.top - GROUND;
+  for (let k = 0; k < PER_BUSH * 0.35; k++) {
+    const a = rand(0, Math.PI), r = Math.sqrt(Math.random()) * 0.95;
+    hedgeLeafList.push({ x: b.cx + Math.cos(a) * r * b.rx, y: GROUND + Math.sin(a) * r * h, z: b.z + rand(-0.4, 0.4) - 0.3, idx: Math.random() < 0.55 ? F.euca : F.dusty, size: rand(1.3, 2.1) });
+  }
+  for (let k = 0; k < PER_BUSH * 0.65; k++) {
+    const a = rand(0.05, Math.PI - 0.05), r = Math.pow(Math.random(), 0.35);
+    hedgeList.push({ x: b.cx + Math.cos(a) * r * b.rx, y: GROUND + Math.sin(a) * r * h, z: b.z + rand(-0.5, 0.5), idx: hedgePick(), size: rand(0.6, 1.0) });
+  }
+}
+hedgeLeafList.sort(byDepth); hedgeList.sort(byDepth);
+
+// 竖屏（手机、竖屏视频）：镜头自动拉远，保证花树和树下 7 只小猫都在画面里
+const PORTRAIT = camera.aspect < 1;
+const fitZ = () => Math.max(18.5, TREE_Z + 2.9 + 3.5 / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * camera.aspect));
+const CAM_Z0 = fitZ();
+// 近景花框：按实际镜头位置，贴在画面左右边缘
+const frontList = [];
+const FRONT = PORTRAIT ? 24 : (isSmall ? 34 : 50);
+while (frontList.length < FRONT) {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const dist = rand(9, 12), z = CAM_Z0 - dist;
+  const halfW = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * dist * (innerWidth / innerHeight);
+  const x = side * halfW * (PORTRAIT ? rand(0.9, 1.15) : rand(0.75, 1.08));
+  const y = rand(-3.2, Math.random() < 0.35 ? 1.8 : -0.4) - (dist - 5) * 0.2;
+  frontList.push({ x, y, z, idx: frontPick(), size: rand(1.3, 2.3) });
+}
+frontList.sort(byDepth);
+
+// ================= 会飞的花：天空 ⇄ 花树（⇄ 猫脸）=================
+// 满天花：分布在一个包围场景的立体空间里（以树后方一点为中心的"圆柱"，前后左右上下都有）
+const SKY_CZ = -2;            // 这团花的中心（z）
+function skySpot(rMin = 2.5, rMax = 17) {
+  for (;;) {
+    const r = Math.sqrt(rand(rMin * rMin, rMax * rMax)), a = rand(-Math.PI, Math.PI);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r + SKY_CZ;
+    if (z > 6.5) continue;                                         // 离镜头太近的不放
+    if (z > 4 && Math.abs(x) < 3) continue;                        // 镜头正前方留出视线
+    return [x, rand(-3, 10.5), z];
+  }
+}
+// 天空位置用"半径、角度、高度"记录；角度提前展开，保证飞向目标时至少绕 1/4 圈
+function setSky(arr, i, sx, sy, sz, tx, tz) {
+  const rS = Math.hypot(sx, sz - SKY_CZ), aS = Math.atan2(sz - SKY_CZ, sx), aT = Math.atan2(tz, tx);
+  const d = (((aT - aS - Math.PI / 2) % TAU) + TAU) % TAU + Math.PI / 2;
+  arr[i*3] = rS; arr[i*3+1] = aT - d; arr[i*3+2] = sy;
+}
+
+const MOTION = /* glsl */`
+  attribute vec3 aSky;
+  attribute vec4 aMotion;           // x 顺序, y 随机种子, z 是否在树上
+  #define aOrder aMotion.x
+  #define aSeed aMotion.y
+  #define aOnTree aMotion.z
+  uniform float uTime, uForm, uTreeRot, uSkyRot, uFace, uReveal;
+  float revealAmt() {                     // 离画面中心近的先亮，再加一点随机
+    float k = clamp(aSky.x / 18.0, 0.0, 1.0) * 0.6 + aSeed * 0.3;
+    return smoothstep(k, k + 0.1, uReveal);
+  }
+  vec3 flowerPos(vec3 target, out float air, out float e, out float sky) {
+    float st = aOrder * 0.35 + aSeed * 0.1;
+    e = smoothstep(st, st + 0.45, uForm);
+    // 天空中的位置（随整体缓慢旋转 + 各自漂浮）
+    float sa = aSky.y + uSkyRot;
+    vec3 sp = vec3(cos(sa) * aSky.x, aSky.z, sin(sa) * aSky.x + ${SKY_CZ.toFixed(2)});
+    sp += vec3(sin(uTime * 0.15 + aSeed * 20.0) * 0.8,
+               sin(uTime * 0.19 + aSeed * 7.0) * 0.45,
+               cos(uTime * 0.12 + aSeed * 13.0) * 0.8);
+    // 目标位置（树上的花跟着树转）
+    float ta = atan(target.z, target.x) + uTreeRot * aOnTree;
+    float rT = length(target.xz);
+    vec3 tp = vec3(cos(ta) * rT, target.y, sin(ta) * rT + ${TREE_Z.toFixed(2)} * aOnTree);
+    // 直线飞过去，路上轻轻飘
+    float fly = sin(e * 3.14159);
+    vec3 p = mix(sp, tp, e);
+    p += fly * 0.35 * vec3(sin(uTime * (2.1 + aSeed * 1.3) + aSeed * 17.0),
+                           sin(uTime * (1.7 + aSeed * 1.1) + aSeed * 29.0),
+                           cos(uTime * (1.9 + aSeed * 1.7) + aSeed * 11.0));
+    air = fly;
+    sky = 1.0 - e;
+    return p;
+  }
+  float spin(float air, float sky) {
+    float dir = aSeed > 0.5 ? 1.0 : -1.0;
+    return dir * (air * uTime * (2.0 + aSeed * 2.0) + sky * uTime * (0.25 + aSeed * 0.4));
+  }
+  float flip(float air, float sky) {
+    float f = 0.25 + 0.75 * abs(cos(uTime * (2.5 + aSeed * 2.5) + aSeed * 40.0));
+    float g = 0.55 + 0.45 * abs(cos(uTime * (0.5 + aSeed * 0.6) + aSeed * 40.0));
+    return mix(mix(1.0, g, sky), f, air);
+  }
+`;
+
+// ---- 树上的花（其中 704 朵也负责拼猫脸）----
+const treeList = [];
+for (let k = 0, N = 1000; k < N; k++) {
+  const h = 1 - Math.sqrt(1 - (k + 0.5) / N);
+  const ang = k * GOLD, r = (1 - h) * TREE_R + rand(-0.06, 0.1);
+  treeList.push({ x: Math.cos(ang) * r, y: TREE_BOTTOM + h * TREE_H, z: Math.sin(ang) * r, idx: treePick(), size: lerp(0.95, 0.48, h) * rand(0.9, 1.15) });
+}
+for (let k = 0, N = 480; k < N; k++) {
+  const h = 1 - Math.sqrt(1 - (k + 0.5) / N);
+  const ang = k * GOLD + 1.3, r = (1 - h) * TREE_R * 0.8;
+  treeList.push({ x: Math.cos(ang) * r, y: TREE_BOTTOM + h * TREE_H, z: Math.sin(ang) * r, idx: innerPick(), size: lerp(0.95, 0.5, h) });
+}
+const NT = treeList.length;
+function helixOrder(x, y, z) {
+  const T = 6, th = (Math.atan2(z, x) + Math.PI) / TAU;
+  const h = Math.min(Math.max((y - TREE_BOTTOM) / TREE_H, 0), 1);
+  return Math.min(Math.max((Math.round(h * T - th) + th) / T, 0), 1);
+}
+const TF = {   // 树花的"猫脸"数据（换猫时更新）
+  face: new Float32Array(NT * 3), facePrev: new Float32Array(NT * 3),
+  tint: new Float32Array(NT * 3).fill(1), tintPrev: new Float32Array(NT * 3).fill(1),
+  info: new Float32Array(NT * 3),   // 每朵：x 新猫脸的花种, y 上一张猫脸的花种, z 是否参与拼脸
+};
+let treeGeo;
+function treeFlowers(list, tex) {
+  const n = list.length;
+  const P = new Float32Array(n * 3), SK = new Float32Array(n * 3);
+  const I = new Float32Array(n), S = new Float32Array(n), R = new Float32Array(n), MO = new Float32Array(n * 4);
+  list.forEach((f, i) => {
+    P[i*3] = f.x; P[i*3+1] = f.y; P[i*3+2] = f.z;
+    const [sx, sy, sz] = skySpot();
+    setSky(SK, i, sx, sy, sz, f.x, f.z);
+    MO.set([helixOrder(f.x, f.y, f.z), Math.random(), 1, 0], i * 4);
+    I[i] = f.idx; S[i] = f.size; R[i] = rand(-Math.PI, Math.PI);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  g.setAttribute('aSky', new THREE.BufferAttribute(SK, 3));
+  g.setAttribute('aIdx', new THREE.BufferAttribute(I, 1));
+  g.setAttribute('aSize', new THREE.BufferAttribute(S, 1));
+  g.setAttribute('aRot', new THREE.BufferAttribute(R, 1));
+  g.setAttribute('aMotion', new THREE.BufferAttribute(MO, 4));
+  g.setAttribute('aFace', new THREE.BufferAttribute(TF.face, 3));
+  g.setAttribute('aFacePrev', new THREE.BufferAttribute(TF.facePrev, 3));
+  g.setAttribute('aTint', new THREE.BufferAttribute(TF.tint, 3));
+  g.setAttribute('aTintPrev', new THREE.BufferAttribute(TF.tintPrev, 3));
+  g.setAttribute('aFaceInfo', new THREE.BufferAttribute(TF.info, 3));
+  treeGeo = g;
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...shared, uAtlas: { value: tex }, uSizeMul: { value: 1 } },
+    transparent: true, depthWrite: true,
+    vertexShader: MOTION + /* glsl */`
+      attribute vec3 aFace, aFacePrev, aTint, aTintPrev, aFaceInfo;
+      attribute float aIdx, aSize, aRot;
+      #define aFaceIdx aFaceInfo.x
+      #define aFaceIdxPrev aFaceInfo.y
+      #define aHasFace aFaceInfo.z
+      uniform float uPR, uScale, uSwap, uSizeMul, uYaw, uNight;
+      varying float vIdx, vRot, vShade, vFog, vFlip, vTintAmt, vGlowSeed, vReveal;
+      varying vec3 vTint;
+      void main() {
+        float air, e, sky;
+        vec3 p = flowerPos(position, air, e, sky);
+        float rv = revealAmt();
+        float size = mix(aSize * 1.1, aSize, e) * (1.0 + 0.25 * air) * rv * (1.0 + 0.5 * sin(rv * 3.14159));
+        vReveal = rv;
+        float ef = 0.0, es = 1.0;
+        if (aHasFace > 0.5) {
+          float st = aSeed * 0.35;
+          ef = smoothstep(st, st + 0.5, uFace);
+          float s2 = aSeed * 0.3;
+          es = smoothstep(s2, s2 + 0.6, uSwap);
+          vec3 fp = mix(aFacePrev, aFace, es);
+          vec3 C = vec3(0.0, ${FACE_Y.toFixed(2)}, ${FACE_Z.toFixed(2)});
+          if (aFaceInfo.y > 0.5) {
+            // 沿猫头轮廓描边的小花：跟着猫脸一起转
+            vec3 d = fp - C;
+            float cy = cos(uYaw), sy = sin(uYaw);
+            d.xz = vec2(cy * d.x + sy * d.z, -sy * d.x + cy * d.z);
+            fp = C + d;
+          } else {
+            // 猫头后面的花环：慢慢转
+            float ra = uTime * 0.05;
+            vec2 rel = fp.xy - C.xy;
+            fp.xy = C.xy + mat2(cos(ra), sin(ra), -sin(ra), cos(ra)) * rel;
+          }
+          fp += sin(es * 3.14159) * vec3(sin(aSeed * 31.0) * 1.2, cos(aSeed * 17.0), 0.8);
+          float ff = sin(ef * 3.14159);
+          p = mix(p, fp, ef) + ff * vec3(sin(aSeed * 23.0) * 1.5, cos(aSeed * 11.0) * 1.2, 1.0);
+          air = max(air * (1.0 - ef), ff);
+          sky *= 1.0 - ef;
+          size = mix(size, aFaceInfo.y > 0.5 ? 0.3 + 0.08 * aSeed : aSize * 0.95 + 0.12, ef);
+        } else {
+          p.z -= uFace * 12.0;                                           // 不拼脸的花退到更后面
+        }
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float sm = uSizeMul > 1.5 ? mix(uSizeMul, 2.1, uNight) : uSizeMul;      // 夜晚光晕更大
+        gl_PointSize = size * uPR * uScale / -mv.z * sm;
+        if (uSizeMul > 1.5 && aSeed < mix(0.4, 0.45, uNight)) gl_PointSize = 0.0;   // 白天只给一部分花加光晕，夜晚几乎每朵都发光
+        vGlowSeed = aSeed;
+        vIdx = (ef > 0.5 && aFaceInfo.y > 0.5) ? aFaceInfo.x : aIdx;
+        vTint = vec3(1.0);
+        vTintAmt = 0.0;
+        vRot = aRot + spin(air, sky);
+        vFlip = flip(air, sky);
+        float facing = clamp(p.z / max(length(p.xz), 0.001), -1.0, 1.0);
+        vShade = mix(mix(1.0, 0.82 + 0.18 * facing, e) * mix(1.0, 0.85 + 0.15 * vFlip, max(air, sky)), 1.0, ef);
+        vFog = smoothstep(26.0, 48.0, -mv.z);
+      }
+    `,
+    fragmentShader: /* glsl */`
+      uniform sampler2D uAtlas;
+      uniform vec3 uFog;
+      uniform float uNight, uTime;
+      varying float vIdx, vRot, vShade, vFog, vFlip, vTintAmt, vGlowSeed;
+      varying vec3 vTint;
+      void main() {
+        vec2 pc = gl_PointCoord - 0.5;
+        float c = cos(vRot), s = sin(vRot);
+        vec2 uv = mat2(c, -s, s, c) * pc;
+        uv.x /= vFlip;
+        uv += 0.5;
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+        float col = mod(vIdx, 4.0), row = floor(vIdx / 4.0);
+        vec4 t = texture2D(uAtlas, vec2((col + uv.x) / 4.0, 1.0 - (row + uv.y) / 3.0));
+        if (t.a < 0.45) discard;
+        vec3 rgb = t.rgb * vShade;
+        float lum = dot(t.rgb, vec3(0.299, 0.587, 0.114));
+        rgb = mix(rgb, vTint * (0.5 + 0.65 * lum), vTintAmt);          // 猫脸：往真实毛色染一点
+        float capY = gl_PointCoord.y - 0.5;                                 // 画面上的上下（不随花旋转）
+        float cap = smoothstep(-0.04, -0.34, capY);
+        vec2 cell = gl_PointCoord * 18.0;
+        float rnd = fract(sin(dot(floor(cell), vec2(12.9898, 78.233)) + vIdx * 7.0) * 43758.5453);
+        float spark = step(0.97, rnd) * smoothstep(0.35, 0.0, length(fract(cell) - 0.5));   // 小圆点，不是方块
+        rgb = mix(rgb, vec3(0.97, 0.98, 1.0), cap * 0.42 * (1.0 - 0.6 * uNight)) + spark * cap * 0.25;   // 积雪
+        float pulse = 0.5 + 0.5 * sin(uTime * (1.0 + vGlowSeed * 1.8) + vGlowSeed * 40.0);
+        rgb *= mix(1.0, 0.78 + 0.3 * pulse, uNight);                     // 夜晚：花自己亮着，轻轻呼吸
+        rgb += vec3(0.16, 0.06, 0.1) * uNight * pulse;                   // 一点粉色的光
+        float a = 1.0 - vFog;
+        if (a < 0.03) discard;
+        gl_FragColor = vec4(mix(rgb, uFog, vFog * 0.35), a);
+      }
+    `,
+  });
+  const pts = new THREE.Points(g, m);
+  pts.frustumCulled = false; pts.renderOrder = 2;
+  scene.add(pts);
+  // 光晕层：同一批花，画一个更大的、柔和的、会轻轻闪烁的光点叠在上面
+  const glow = new THREE.ShaderMaterial({
+    uniforms: { ...shared, uSizeMul: { value: 1.6 } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: m.vertexShader,
+    fragmentShader: /* glsl */`
+      uniform float uTime, uNight;
+      varying float vGlowSeed, vFog, vShade, vReveal;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float tw = 0.45 + 0.55 * sin(uTime * (1.1 + vGlowSeed * 2.2) + vGlowSeed * 50.0);
+        float front = smoothstep(0.9, 0.98, vShade);                  // 白天：只有正对镜头的花发光，树的边缘不溢光
+        float k = mix(0.22 * front, 0.17 * mix(0.35, 1.0, front), uNight);   // 光晕强度（白天 / 夜晚）
+        float flash = 1.0 + 2.5 * sin(vReveal * 3.14159);               // 刚亮起的一瞬间更亮
+        float a = pow(1.0 - d * 2.0, 2.4) * k * max(tw, 0.0) * flash * (1.0 - vFog);
+        gl_FragColor = vec4(mix(vec3(1.0, 0.9, 0.94), vec3(1.0, 0.72, 0.84), uNight), a);
+      }
+    `,
+  });
+  const gp = new THREE.Points(g, glow);
+  gp.frustumCulled = false; gp.renderOrder = 7;
+  scene.add(gp);
+}
+
+// ================= 加载贴图，搭场景 =================
+const loader = new THREE.TextureLoader();
+const load = (url) => new Promise((ok) => loader.load(url, (t) => { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(t); }));
+const [sharp, blur] = await Promise.all([load('./flowers/atlas.png'), load('./flowers/atlas_blur.png')]);
+
+flowerLayer(hedgeLeafList, blur, { order: 0, fogNear: 10, fogFar: 40, tint: 0.5, alpha: 0.95, soft: true });
+flowerLayer(hedgeList, blur,  { order: 1, fogNear: 10, fogFar: 40, tint: 0.45, alpha: 0.95, soft: true });
+treeFlowers(treeList, sharp);
+flowerLayer(fieldList, sharp, { order: 3, fogNear: 12, fogFar: 27, tint: 0.35, nearFade: true });
+flowerLayer(frontList, blur,  { order: 9, fogNear: 99, fogFar: 100, alpha: 0.88, soft: true, sway: 0.6 });
+
+// ================= 猫猫数据 =================
+// 猫：优先用访问者自己在网页里加入的猫（存在这个浏览器里）；没有就看有没有 cats/cats.json；都没有就是一棵没有猫的花树
+let cats = await loadMyCats();
+if (!cats.length) { try { cats = await (await fetch('./cats/cats.json')).json(); } catch (e) { cats = []; } }
+const allPhotos = [];
+cats.forEach((c, ci) => c.photos.forEach((p) => allPhotos.push({ cat: ci, name: c.name, t: c.local ? p.t : './cats/' + p.t, l: c.local ? p.l : './cats/' + p.l })));
+const NP = allPhotos.length;
+
+// ---- 花瓣猫脸：真实起伏 + 实时光影 + 面层/底层两层花瓣 + 轮廓描花 ----
+function fakeFace() {   // 检查模式用的假猫脸（不来自任何照片）：浅色猫头 + 深色眼睛鼻子
+  const points = [], rim = [], G = 120;
+  const inside = (x, y) => {
+    const head = (x / 0.8) ** 2 + ((y + 0.2) / 0.7) ** 2 < 1;
+    const ear = (sx) => { const u = sx * x; return y > 0.2 && y < 0.95 && u > 0.25 && u < 0.8 && (y - 0.2) < 3 * Math.min(u - 0.25, 0.8 - u); };
+    return head || ear(1) || ear(-1);
+  };
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const x = (i + 0.5) / G * 2 - 1, y = 1 - (j + 0.5) / G * 2;
+    if (!inside(x, y)) continue;
+    const q = 1 - (x / 0.8) ** 2 - ((y + 0.2) / 0.7) ** 2;
+    const z = Math.sqrt(Math.max(0, q)) * 0.8 + 0.25 * Math.exp(-((x ** 2 + (y + 0.3) ** 2) / 0.05));   // 嘴巴一带鼓起
+    const nl = Math.hypot(x * 1.2, (y + 0.2) * 1.5, 1);
+    const eye = Math.min(Math.hypot(x - 0.3, y + 0.05), Math.hypot(x + 0.3, y + 0.05)) < 0.12;
+    const nose = Math.hypot(x, (y + 0.32) * 1.6) < 0.08;
+    const v = eye || nose ? 45 : 235;
+    points.push([x, y, z, v, v * 0.9, v * 0.88, (x * 1.2) / nl, ((y + 0.2) * 1.5) / nl, eye || nose ? 0.8 : 0.1]);
+  }
+  for (let k = 0; k < 140; k++) {   // 轮廓点：沿边界扫一圈
+    const a = (k / 140) * TAU;
+    let r = 1.2; while (r > 0 && !inside(Math.cos(a) * r, Math.sin(a) * r - 0.05)) r -= 0.01;
+    rim.push([Math.cos(a) * r, Math.sin(a) * r - 0.05, 0]);
+  }
+  return { points, rim };
+}
+// 读一只猫的脸（第一次用到时才下载，之后缓存）
+const faceCache = new Map();
+function getFace(ci) {
+  if (!faceCache.has(ci)) faceCache.set(ci, loadFace(ci));
+  return faceCache.get(ci);
+}
+async function loadFace(ci) {
+  const raw = cats[ci].faceData || (NO_PHOTO && !params.has('realface') ? fakeFace() : await (await fetch('./cats/' + cats[ci].face)).json());   // ?realface：检查模式下也用真实猫脸
+  const pts = raw.points;
+  const xs = [...new Set(pts.map((p) => p[0]))].sort((a, b) => a - b);
+  let gap = 0.02;
+  if (xs.length > 2) { const d = []; for (let i = 1; i < xs.length; i++) d.push(xs[i] - xs[i - 1]); d.sort((a, b) => a - b); gap = d[Math.floor(d.length / 2)]; }
+  // 每片花瓣：[x, y, z, r, g, b, 大小系数, nx, ny]；大小系数为负 = 朝后的花瓣（后脑勺）
+  // 做成完整的猫头：正面（面层 + 底层）、侧面一圈、后脑勺
+  const items = [];
+  for (const [x, y, z, r, g, b, nx = 0, ny = 0, det = 0] of pts) {
+    const soft = (v) => Math.min(1, (v / 255) * 0.94 + 0.04);
+    const R = soft(r), Gc = soft(g), B = soft(b);
+    const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+    const slope = 1 + 1.1 * (1 - nz);                                                           // 越陡的地方花瓣越大，避免露缝
+    items.push([x, y, z, R, Gc, B, (1 - 0.38 * det) * slope, nx, ny]);                          // 正面
+    if (Math.random() < 0.33) items.push([x, y, z - 0.05, R * 0.78, Gc * 0.78, B * 0.78, 1.6 * slope, nx, ny]);   // 正面底层
+    const back = -(0.3 + 0.4 * z);                                                              // 后脑勺：中间鼓、边缘薄
+    if (Math.random() < 0.85) items.push([x, y, back, R * 0.72, Gc * 0.72, B * 0.72, -1.9, nx, ny]);
+    if (z < 0.42) {                                                                             // 靠近轮廓的地方补侧面（三层）
+      for (const f of [0.25, 0.5, 0.75]) items.push([x, y, z + (back - z) * f, R * 0.85, Gc * 0.85, B * 0.85, 1.7, nx * 1.2, ny * 1.2]);
+    }
+    if (Math.random() < 0.3) items.push([x, y, (z + back) / 2, R * 0.5, Gc * 0.5, B * 0.5, 2.4, 0, 0]);   // 头内部的深色填充
+  }
+  items.sort(() => Math.random() - 0.5);
+  return { items, petal: gap * FACE_S * 2.4, rim: raw.rim || [], raw: pts };
+}
+const NPET = 36000;   // 花瓣最多数量（最多的一只猫约 3.4 万片，含侧面、后脑勺和内部填充）
+const PT = {
+  start: new Float32Array(NPET * 3), a: new Float32Array(NPET * 4), b: new Float32Array(NPET * 4),
+  ca: new Float32Array(NPET * 4), cb: new Float32Array(NPET * 4), na: new Float32Array(NPET * 2), nb: new Float32Array(NPET * 2),
+  seed: new Float32Array(NPET),
+};
+for (let i = 0; i < NPET; i++) { PT.start.set(skySpot(4, 15), i * 3); PT.seed[i] = Math.random(); }
+const petalGeo = new THREE.BufferGeometry();
+petalGeo.setAttribute('position', new THREE.BufferAttribute(PT.start, 3));
+petalGeo.setAttribute('aA', new THREE.BufferAttribute(PT.a, 4));
+petalGeo.setAttribute('aB', new THREE.BufferAttribute(PT.b, 4));
+petalGeo.setAttribute('aCA', new THREE.BufferAttribute(PT.ca, 4));
+petalGeo.setAttribute('aCB', new THREE.BufferAttribute(PT.cb, 4));
+petalGeo.setAttribute('aNA', new THREE.BufferAttribute(PT.na, 2));
+petalGeo.setAttribute('aNB', new THREE.BufferAttribute(PT.nb, 2));
+petalGeo.setAttribute('aSeed', new THREE.BufferAttribute(PT.seed, 1));
+const petalU = { uPetalA: { value: 0.2 }, uPetalB: { value: 0.2 } };
+
+// 树花里挑 420 朵：一部分沿猫头轮廓描边，其余在猫头后面围成花环
+const RING = [...Array(NT).keys()].sort(() => Math.random() - 0.5).slice(0, 420);
+const ringPos = RING.map((s, k) => {
+  const a = (k / RING.length) * TAU + rand(-0.05, 0.05), r = FACE_S * 1.22 + rand(-0.35, 0.35);
+  return [Math.cos(a) * r, FACE_Y + Math.sin(a) * r * 0.95, FACE_Z - 1.4 + rand(-0.3, 0.3)];
+});
+const rimPick = weighted([[F.gyps, 6], [F.ePink, 4], [F.eWhite, 4], [F.rPink, 3], [F.rLychee, 3], [F.rLav, 2]]);
+RING.forEach((s, k) => { TF.face.set(ringPos[k], s * 3); TF.facePrev.set(ringPos[k], s * 3); TF.info[s * 3 + 2] = 1; });
+
+// 换猫：fresh = 第一次出现（新旧都设成这只猫）；否则旧脸 → 新脸
+function writeFace(fd, fresh) {
+  if (!fresh) {
+    PT.a.set(PT.b); PT.ca.set(PT.cb); PT.na.set(PT.nb); petalU.uPetalA.value = petalU.uPetalB.value;
+    TF.facePrev.set(TF.face);
+  }
+  const n = Math.min(fd.items.length, NPET);
+  for (let k = 0; k < NPET; k++) {
+    if (k < n) {
+      const [x, y, z, r, g, b, s, nx, ny] = fd.items[k];
+      PT.b.set([x, y, z, 1], k * 4); PT.cb.set([r, g, b, s], k * 4); PT.nb.set([nx, ny], k * 2);
+    } else PT.b[k * 4 + 3] = 0;
+  }
+  petalU.uPetalB.value = fd.petal;
+  // 轮廓描花：最多 300 朵，其余回到花环
+  const rimN = Math.min(fd.rim.length, 300, RING.length);
+  const step = fd.rim.length / Math.max(rimN, 1);
+  RING.forEach((s, k) => {
+    if (k < rimN) {
+      const [x, y, z] = fd.rim[Math.floor(k * step)];
+      TF.face.set([x * FACE_S, y * FACE_S + FACE_Y, FACE_Z + z * FACE_DEPTH + 0.06], s * 3);
+      TF.info[s * 3 + 1] = 1; TF.info[s * 3] = rimPick();
+    } else { TF.face.set(ringPos[k], s * 3); TF.info[s * 3 + 1] = 0; }
+  });
+  if (fresh) { PT.a.set(PT.b); PT.ca.set(PT.cb); PT.na.set(PT.nb); petalU.uPetalA.value = fd.petal; TF.facePrev.set(TF.face); }
+  for (const k of ['aA', 'aB', 'aCA', 'aCB', 'aNA', 'aNB']) petalGeo.getAttribute(k).needsUpdate = true;
+  for (const k of ['aFace', 'aFacePrev', 'aFaceInfo']) treeGeo.getAttribute(k).needsUpdate = true;
+}
+treeGeo.getAttribute('aFace').needsUpdate = true;
+treeGeo.getAttribute('aFacePrev').needsUpdate = true;
+treeGeo.getAttribute('aFaceInfo').needsUpdate = true;
+{
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...shared, ...petalU },
+    transparent: true, depthWrite: true,
+    vertexShader: /* glsl */`
+      attribute vec4 aA, aB, aCA, aCB;
+      attribute vec2 aNA, aNB;
+      attribute float aSeed;
+      uniform float uTime, uPR, uScale, uFace, uSwap, uYaw, uPetalA, uPetalB;
+      varying vec3 vCol; varying float vA, vRot, vSq;
+      const vec3 C = vec3(0.0, ${FACE_Y.toFixed(2)}, ${FACE_Z.toFixed(2)});
+      void main() {
+        float st = aSeed * 0.45;
+        float e = smoothstep(st, st + 0.55, uFace);
+        float s2 = aSeed * 0.35;
+        float es = smoothstep(s2, s2 + 0.6, uSwap);
+        vec4 T4 = mix(aA, aB, es);
+        vec3 T = vec3(T4.x * ${FACE_S.toFixed(2)}, T4.y * ${FACE_S.toFixed(2)} + C.y, C.z + T4.z * ${FACE_DEPTH.toFixed(2)});
+        T.y += sin(uTime * 1.2 + T4.x * 2.0) * 0.02;                     // 呼吸
+        float cy = cos(uYaw), sy = sin(uYaw);
+        vec3 d = T - C;
+        d.xz = vec2(cy * d.x + sy * d.z, -sy * d.x + cy * d.z);          // 左右转动
+        T = C + d;
+        float swapFly = sin(es * 3.14159);
+        T += swapFly * vec3(sin(aSeed * 41.0) * 1.4, cos(aSeed * 23.0) * 1.1, 1.2 * fract(aSeed * 7.0));
+        vec3 start = position + vec3(sin(uTime * 0.3 + aSeed * 30.0) * 0.6, sin(uTime * 0.25 + aSeed * 12.0) * 0.5, 0.0);
+        float fly = sin(e * 3.14159);
+        vec3 p = mix(start, T, e) + fly * vec3(sin(aSeed * 19.0) * 2.0, 1.0 + cos(aSeed * 29.0), cos(aSeed * 13.0) * 1.5);
+        float vis = es < 0.5 ? aA.w : aB.w;
+        vA = e * vis;
+        // 实时光影：表面朝向 × 光源方向（光源缓慢移动）+ 边缘的粉色轮廓光
+        vec2 n2 = clamp(mix(aNA, aNB, es), -0.99, 0.99);
+        vec4 c4 = mix(aCA, aCB, es);
+        vec3 N = vec3(n2, sqrt(max(0.0, 1.0 - dot(n2, n2))));
+        if (c4.a < 0.0) N.z = -N.z;                                       // 后脑勺的花瓣朝后
+        N.xz = vec2(cy * N.x + sy * N.z, -sy * N.x + cy * N.z);
+        vec3 L = normalize(vec3(-0.5 + 0.25 * sin(uTime * 0.25), 0.55, 0.7));
+        float diff = max(dot(N, L), 0.0);
+        float rim = pow(1.0 - abs(N.z), 2.0);
+        vCol = c4.rgb * (0.6 + 0.52 * diff) + vec3(1.0, 0.74, 0.84) * rim * 0.42;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float size = mix(uPetalA, uPetalB, es) * abs(c4.a) * (0.9 + 0.25 * fract(aSeed * 13.0)) * (1.0 + (fly + swapFly) * 0.8);
+        gl_PointSize = vA > 0.01 ? size * uPR * uScale / -mv.z : 0.0;
+        float tumble = fly + swapFly;
+        vRot = aSeed * 6.2832 + tumble * uTime * 3.0 + sin(uTime * 1.5 + aSeed * 20.0) * 0.15;
+        vSq = 1.0 - min(tumble, 1.0) * 0.6 * abs(sin(uTime * 3.0 + aSeed * 9.0));
+      }
+    `,
+    fragmentShader: /* glsl */`
+      varying vec3 vCol; varying float vA, vRot, vSq;
+      void main() {
+        vec2 q = gl_PointCoord - 0.5;
+        float c = cos(vRot), s = sin(vRot);
+        q = mat2(c, -s, s, c) * q;
+        q.x /= vSq;
+        float yy = q.y + 0.06;                                            // 花瓣形状：根部圆、尖端窄
+        float w = 0.27 * (1.0 - 0.5 * (yy + 0.5));
+        float d = (q.x * q.x) / (w * w) + (yy * yy) / (0.44 * 0.44);
+        if (d > 1.0 || vA < 0.02) discard;
+        vec3 col = vCol * (0.9 + 0.2 * (0.5 - q.y)) + vec3(0.03) * (1.0 - d);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  const pts = new THREE.Points(petalGeo, m);
+  pts.frustumCulled = false; pts.renderOrder = 3;
+  scene.add(pts);
+}
+// 猫头后面的柔和投影（让猫脸从背景里"浮"出来）
+{
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([0.45, FACE_Y - 0.45, FACE_Z - 1.6], 3));
+  const m = new THREE.ShaderMaterial({
+    uniforms: shared, transparent: true, depthWrite: false,
+    vertexShader: /* glsl */`
+      uniform float uPR, uScale, uFace;
+      varying float vF;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = ${(FACE_S * 2.9).toFixed(2)} * uPR * uScale / -mv.z;
+        vF = uFace;
+      }
+    `,
+    fragmentShader: /* glsl */`
+      varying float vF;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5 || vF < 0.01) discard;
+        gl_FragColor = vec4(0.5, 0.33, 0.42, pow(1.0 - d * 2.0, 1.6) * 0.32 * vF);
+      }
+    `,
+  });
+  const pts = new THREE.Points(g, m);
+  pts.frustumCulled = false; pts.renderOrder = 2.5;
+  scene.add(pts);
+}
+
+// ================= 照片花 =================
+// 所有小方图画进一张 2048 的贴图（12×12 格，每格 170 像素），全部加载完只上传一次
+const PCOLS = 12, PCELL = 170, PSIZE = 2048;
+const photoCanvas = document.createElement('canvas');
+photoCanvas.width = photoCanvas.height = PSIZE;
+const pctx = photoCanvas.getContext('2d');
+pctx.fillStyle = '#f6e3e6'; pctx.fillRect(0, 0, PSIZE, PSIZE);
+const photoTex = new THREE.CanvasTexture(photoCanvas);
+let photosReady = Promise.resolve();
+photoTex.minFilter = THREE.LinearMipmapLinearFilter;
+if (!NO_PHOTO) {
+  photosReady = Promise.all(allPhotos.map((p, i) => new Promise((ok) => {
+    const img = new Image();
+    img.onload = () => { pctx.drawImage(img, (i % PCOLS) * PCELL, Math.floor(i / PCOLS) * PCELL, PCELL, PCELL); ok(); };
+    img.onerror = ok;
+    img.src = p.t;
+  }))).then(() => { photoTex.needsUpdate = true; });
+}
+
+const SLOTS = 10;
+const slots = [];
+for (let k = 0; k < SLOTS; k++) {
+  const h = 0.1 + (k + 0.5) / SLOTS * 0.68, ang = k * 2.4 + 0.4, r = (1 - h) * TREE_R + 0.1;
+  slots.push([Math.cos(ang) * r, TREE_BOTTOM + h * TREE_H, Math.sin(ang) * r, h]);
+}
+const PH = {
+  target: new Float32Array(NP * 3), skyXYZ: [], sky: new Float32Array(NP * 3),
+  onTree: new Float32Array(NP), order: new Float32Array(NP), seed: new Float32Array(NP),
+  photo: new Float32Array(NP), idx: new Float32Array(NP), rot: new Float32Array(NP), motion: new Float32Array(NP * 4),
+};
+for (let i = 0; i < NP; i++) {
+  PH.skyXYZ.push(skySpot(3, 12));     // 照片花不放太远，避免变成灰色残影
+  PH.seed[i] = Math.random(); PH.photo[i] = i; PH.rot[i] = rand(-Math.PI, Math.PI);
+  PH.idx[i] = any(PETAL_STYLES);
+}
+const phGeo = new THREE.BufferGeometry();
+// 每次聚成树时：每只猫随机选 3 张上树，其余落在树周围的地上
+function assignPhotos() {
+  const pick = [];
+  cats.forEach((c, ci) => {
+    const mine = [...Array(NP).keys()].filter((i) => allPhotos[i].cat === ci).sort(() => Math.random() - 0.5);
+    pick.push(...mine.slice(0, 2));
+  });
+  pick.sort(() => Math.random() - 0.5);
+  const slotOf = new Map(pick.slice(0, SLOTS).map((p, k) => [p, k]));
+  for (let i = 0; i < NP; i++) {
+    let tx, ty, tz;
+    if (slotOf.has(i)) {
+      const s = slots[slotOf.get(i)];
+      [tx, ty, tz] = s; PH.onTree[i] = 1; PH.order[i] = s[3];
+    } else {
+      // 不上树的照片花：原地缩小消失，散开时再出现
+      [tx, ty, tz] = PH.skyXYZ[i];
+      PH.onTree[i] = 0; PH.order[i] = rand(0.1, 0.8);
+    }
+    PH.target[i*3] = tx; PH.target[i*3+1] = ty; PH.target[i*3+2] = tz;
+    PH.motion.set([PH.order[i], PH.seed[i], PH.onTree[i], 0], i * 4);
+    const [sx, sy, sz] = PH.skyXYZ[i];
+    setSky(PH.sky, i, sx, sy, sz, tx, tz);
+  }
+  for (const k of ['position', 'aSky', 'aMotion']) { const a = phGeo.getAttribute(k); if (a) a.needsUpdate = true; }
+}
+phGeo.setAttribute('position', new THREE.BufferAttribute(PH.target, 3));
+phGeo.setAttribute('aSky', new THREE.BufferAttribute(PH.sky, 3));
+phGeo.setAttribute('aMotion', new THREE.BufferAttribute(PH.motion, 4));
+phGeo.setAttribute('aPhoto', new THREE.BufferAttribute(PH.photo, 1));
+phGeo.setAttribute('aIdx', new THREE.BufferAttribute(PH.idx, 1));
+phGeo.setAttribute('aRot', new THREE.BufferAttribute(PH.rot, 1));
+assignPhotos();
+
+const photoSize = (e, onTree) => lerp(1.05, onTree > 0.5 ? 0.62 : 0.0, e);
+const hoverU = { value: -1 };   // 被指到 / 鼠标悬停的照片花
+{
+  const k = (PCELL / PSIZE).toFixed(6);
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...shared, uAtlas: { value: sharp }, uPhotos: { value: photoTex }, uHover: hoverU },
+    transparent: true, depthWrite: true,
+    vertexShader: MOTION + /* glsl */`
+      attribute float aPhoto, aIdx, aRot;
+      uniform float uPR, uScale, uHover;
+      varying float vIdx, vRot, vShade, vFog, vFlip, vPhoto;
+      void main() {
+        float air, e, sky;
+        vec3 p = flowerPos(position, air, e, sky);
+        p.z -= uFace * 12.0;                                       // 猫脸出现时退到更后面
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float size = revealAmt() * mix(1.05, aOnTree > 0.5 ? 0.62 : 0.0, e) * (1.0 + 0.2 * air) * (1.0 - 0.6 * uFace) * (abs(aPhoto - uHover) < 0.5 ? 1.45 : 1.0);
+        gl_PointSize = size * uPR * uScale / -mv.z;
+        vIdx = aIdx; vPhoto = aPhoto;
+        vRot = aRot + spin(air, sky) * 0.6;
+        vFlip = mix(1.0, flip(air, sky), 0.7);
+        float facing = clamp(p.z / max(length(p.xz), 0.001), -1.0, 1.0);
+        vShade = mix(1.0, 0.88 + 0.12 * facing, e * aOnTree);
+        vFog = smoothstep(26.0, 48.0, -mv.z);
+      }
+    `,
+    fragmentShader: /* glsl */`
+      uniform sampler2D uAtlas, uPhotos;
+      uniform vec3 uFog;
+      uniform float uNight;
+      varying float vIdx, vRot, vShade, vFog, vFlip, vPhoto;
+      void main() {
+        vec2 q = gl_PointCoord - 0.5;
+        q.x /= vFlip;
+        float d = length(q);
+        vec3 col;
+        if (d < 0.25) {
+          vec2 uv = q / 0.5 + 0.5;
+          float c = mod(vPhoto, ${PCOLS}.0), r = floor(vPhoto / ${PCOLS}.0);
+          col = texture2D(uPhotos, vec2((c + uv.x) * ${k}, 1.0 - (r + uv.y) * ${k})).rgb;
+        } else if (d < 0.272) {
+          col = vec3(0.99, 0.95, 0.92);
+        } else {
+          float cs = cos(vRot), sn = sin(vRot);
+          vec2 uv = mat2(cs, -sn, sn, cs) * q * 0.82 + 0.5;
+          if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) discard;
+          float c = mod(vIdx, 4.0), r = floor(vIdx / 4.0);
+          vec4 t = texture2D(uAtlas, vec2((c + uv.x) / 4.0, 1.0 - (r + uv.y) / 3.0));
+          if (t.a < 0.45) discard;
+          col = t.rgb;
+        }
+        if (d >= 0.272) col *= mix(1.0, 0.85, uNight);
+        col += vec3(0.1, 0.04, 0.07) * uNight;
+        float a = 1.0 - vFog;
+        if (a < 0.03) discard;
+        gl_FragColor = vec4(mix(col * vShade, uFog, vFog * 0.3), a);
+      }
+    `,
+  });
+  const pts = new THREE.Points(phGeo, m);
+  pts.frustumCulled = false; pts.renderOrder = 4;
+  scene.add(pts);
+}
+
+// 电脑这边算出照片花此刻的位置（和着色器算法一致），用来判断点中了哪朵
+function photoPos(i, out) {
+  const t = shared.uTime.value, seed = PH.seed[i], order = PH.order[i], onTree = PH.onTree[i];
+  const st = order * 0.35 + seed * 0.1, e = gss(st, st + 0.45, shared.uForm.value);
+  const sa = PH.sky[i*3+1] + shared.uSkyRot.value, sr = PH.sky[i*3];
+  const sx = Math.cos(sa) * sr + Math.sin(t * 0.15 + seed * 20) * 0.8;
+  const sy = PH.sky[i*3+2] + Math.sin(t * 0.19 + seed * 7) * 0.45;
+  const sz = Math.sin(sa) * sr + SKY_CZ + Math.cos(t * 0.12 + seed * 13) * 0.8;
+  const tx = PH.target[i*3], ty = PH.target[i*3+1], tz = PH.target[i*3+2];
+  const ta = Math.atan2(tz, tx) + shared.uTreeRot.value * onTree, rT = Math.hypot(tx, tz);
+  out.set(lerp(sx, Math.cos(ta) * rT, e), lerp(sy, ty, e), lerp(sz, Math.sin(ta) * rT + TREE_Z * onTree, e) - shared.uFace.value * 12);
+  return photoSize(e, onTree);
+}
+const tmpV = new THREE.Vector3();
+function pickPhoto(cx, cy, minRad = 0) {
+  if (shared.uFace.value > 0.3) return -1;
+  let best = -1, bestScore = Infinity;
+  for (let i = 0; i < NP; i++) {
+    const size = photoPos(i, tmpV);
+    if (size < 0.1) continue;
+    if (PH.onTree[i] > 0.5 && shared.uForm.value > 0.9 && Math.sin(Math.atan2(tmpV.z - TREE_Z, tmpV.x)) < 0.1) continue;   // 树背面的点不到
+    const dist = tmpV.distanceTo(camera.position);
+    if (dist > 26) continue;
+    tmpV.project(camera);
+    if (tmpV.z > 1) continue;
+    const sx = (tmpV.x + 1) / 2 * innerWidth, sy = (1 - tmpV.y) / 2 * innerHeight;
+    const rad = Math.max(size * shared.uScale.value / dist * 0.5 * 0.75, minRad);
+    const dd = Math.hypot(sx - cx, sy - cy);
+    if (dd < rad) {
+      const score = minRad ? dd : dist;             // 手势：选离指尖最近的；鼠标：重叠时选离镜头最近的
+      if (score < bestScore) { best = i; bestScore = score; }
+    }
+  }
+  return best;
+}
+
+// ================= 珍珠串（一段段垂挂在树上）=================
+{
+  const pp = [], ps = [], pd = [], po = [];
+  const TIERS = 5, STEP = 0.12;                 // 5 层；珍珠间距
+  for (let t = 0; t < TIERS; t++) {
+    const h = 0.14 + t * 0.155;                   // 这一层挂在树的什么高度（0 底，1 顶）
+    const r0 = (1 - h) * TREE_R + 0.16;
+    const swags = Math.max(4, Math.round((TAU * r0) / 1.7));   // 一圈分成几段
+    const phase = t * 0.7;
+    for (let s = 0; s < swags; s++) {
+      const a0 = phase + (s / swags) * TAU, a1 = phase + ((s + 1) / swags) * TAU;
+      const sag = 0.28 + 0.12 * (1 - h);                       // 每段中间下垂多少
+      const len = r0 * (a1 - a0) * 1.08;
+      const n = Math.max(6, Math.round(len / STEP));
+      for (let k = 0; k <= n; k++) {
+        const f = k / n;
+        const y = TREE_BOTTOM + h * TREE_H - Math.sin(f * Math.PI) * sag;
+        const hy = (y - TREE_BOTTOM) / TREE_H;
+        const r = (1 - hy) * TREE_R + 0.16;                    // 越往下树越粗，珍珠贴着树面
+        const a = a0 + (a1 - a0) * f;
+        pp.push(Math.cos(a) * r, y, Math.sin(a) * r);
+        ps.push(k === 0 ? 0.21 : rand(0.14, 0.17));            // 挂点那颗稍大
+        pd.push(Math.random()); po.push(h);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3));
+  g.setAttribute('aSize', new THREE.Float32BufferAttribute(ps, 1));
+  g.setAttribute('aSeed', new THREE.Float32BufferAttribute(pd, 1));
+  g.setAttribute('aOrder', new THREE.Float32BufferAttribute(po, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: shared, depthWrite: true,
+    vertexShader: /* glsl */`
+      attribute float aSize, aSeed, aOrder;
+      uniform float uTime, uPR, uScale, uForm, uTreeRot;
+      varying float vA, vTw;
+      void main() {
+        vec3 p = position;
+        float a = uTreeRot;
+        p.xz = mat2(cos(a), sin(a), -sin(a), cos(a)) * p.xz;
+        p.z += ${TREE_Z.toFixed(2)};
+        float o = (0.04 + aOrder * 0.92) * 0.35 + 0.5;          // 这一层的花落定后再出现
+        float show = smoothstep(o, o + 0.05, uForm);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = aSize * uPR * uScale / -mv.z * show;
+        vA = show;
+        vTw = pow(max(0.0, sin(uTime * (0.6 + aSeed * 1.2) + aSeed * 40.0)), 24.0);   // 偶尔闪一下
+      }
+    `,
+    fragmentShader: /* glsl */`
+      varying float vA, vTw;
+      void main() {
+        vec2 q = gl_PointCoord - 0.5;
+        float d = length(q);
+        if (d > 0.5 || vA < 0.02) discard;
+        vec3 col = vec3(0.97, 0.91, 0.92) * (0.72 + 0.28 * (1.0 - d * 1.8));       // 珍珠本体：中间亮、边缘暗
+        col = mix(col, vec3(0.93, 0.78, 0.85), smoothstep(0.28, 0.5, d) * 0.55);    // 边缘泛一点粉色光泽
+        col += vec3(1.0) * smoothstep(0.13, 0.0, length(q - vec2(-0.14, -0.14))) * 0.55;   // 左上角高光
+        col += vec3(1.0, 0.95, 0.9) * vTw * 0.5;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  const pts = new THREE.Points(g, m);
+  pts.frustumCulled = false; pts.renderOrder = 5;
+  scene.add(pts);
+}
+
+// ================= 树顶：一朵发光的白荔枝玫瑰 + 柔光 + 十字星芒 =================
+{
+  const TOP = [0, TREE_BOTTOM + TREE_H + 0.32, TREE_Z];
+  const one = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(TOP, 3)); return g; };
+  const vs = (size) => /* glsl */`
+    uniform float uPR, uScale, uStar, uTime;
+    varying float vS;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      float pop = uStar * (1.0 + 0.25 * sin(uStar * 3.14159));          // 绽放时稍微放大一下再回来
+      gl_PointSize = ${size.toFixed(2)} * pop * uPR * uScale / -mv.z;
+      vS = uStar;
+    }
+  `;
+  const add = (mat, order) => { const p = new THREE.Points(one(), mat); p.frustumCulled = false; p.renderOrder = order; scene.add(p); };
+  // 背后的柔光（轻轻呼吸）
+  add(new THREE.ShaderMaterial({
+    uniforms: shared, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: vs(3.2),
+    fragmentShader: /* glsl */`
+      uniform float uTime;
+      varying float vS;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5 || vS < 0.01) discard;
+        float breathe = 0.85 + 0.15 * sin(uTime * 1.3);
+        gl_FragColor = vec4(1.0, 0.92, 0.95, pow(1.0 - d * 2.0, 2.4) * 0.3 * breathe * vS);
+      }
+    `,
+  }), 5);
+  // 白荔枝玫瑰
+  add(new THREE.ShaderMaterial({
+    uniforms: { ...shared, uAtlas: { value: sharp } }, depthWrite: true,
+    vertexShader: vs(1.15),
+    fragmentShader: /* glsl */`
+      uniform sampler2D uAtlas;
+      uniform float uTime;
+      varying float vS;
+      void main() {
+        if (vS < 0.01) discard;
+        vec2 q = gl_PointCoord - 0.5;
+        float r = sin(uTime * 0.4) * 0.15;
+        q = mat2(cos(r), -sin(r), sin(r), cos(r)) * q + 0.5;
+        if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) discard;
+        vec4 t = texture2D(uAtlas, vec2((1.0 + q.x) / 4.0, 1.0 - (1.0 + q.y) / 3.0));   // 第 2 行第 2 格：白荔枝
+        if (t.a < 0.45) discard;
+        gl_FragColor = vec4(t.rgb * vec3(0.97, 0.9, 0.92), 1.0);          // 不提亮、带一点粉，花瓣层次才显得出来
+      }
+    `,
+  }), 6);
+  // 十字星芒（缓慢旋转、闪烁）
+  add(new THREE.ShaderMaterial({
+    uniforms: shared, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: vs(4.6),
+    fragmentShader: /* glsl */`
+      uniform float uTime;
+      varying float vS;
+      float ray(vec2 q, float w, float len) { return exp(-abs(q.x) * w) * smoothstep(len, 0.0, abs(q.y)); }
+      void main() {
+        if (vS < 0.01) discard;
+        vec2 q = gl_PointCoord - 0.5;
+        float a = uTime * 0.08;
+        q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+        vec2 q45 = mat2(0.7071, -0.7071, 0.7071, 0.7071) * q;
+        float r = ray(q, 140.0, 0.5) + ray(q.yx, 140.0, 0.5) + 0.5 * (ray(q45, 180.0, 0.28) + ray(q45.yx, 180.0, 0.28));
+        float tw = 0.75 + 0.25 * sin(uTime * 2.1);
+        r *= smoothstep(0.1, 0.22, length(q));                 // 中心让给花，星芒从花瓣外面才开始
+        gl_FragColor = vec4(1.0, 0.96, 0.92, r * 0.45 * tw * vS);
+      }
+    `,
+  }), 8);
+}
+
+// ================= 飘落的花瓣 =================
+{
+  const pp = [], ps = [];
+  for (let k = 0; k < 90; k++) { pp.push(rand(-16, 16), rand(-6, 8), rand(-8, 6)); ps.push(Math.random()); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3));
+  g.setAttribute('aSeed', new THREE.Float32BufferAttribute(ps, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: shared, transparent: true, depthWrite: false,
+    vertexShader: /* glsl */`
+      attribute float aSeed;
+      uniform float uTime, uPR, uScale, uDrift;
+      varying float vRot, vSeed;
+      void main() {
+        vec3 p = position;
+        p.y = mod(p.y - uTime * (0.25 + aSeed * 0.3) + 6.0, 14.0) - 6.0;
+        p.x += sin(uTime * 0.6 + aSeed * 20.0) * 0.8 + uDrift * (0.7 + aSeed * 0.6);
+        p.x = mod(p.x + 16.0, 32.0) - 16.0;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = (0.12 + aSeed * 0.1) * uPR * uScale / -mv.z;
+        vRot = uTime * (0.8 + aSeed) + aSeed * 10.0; vSeed = aSeed;
+      }
+    `,
+    fragmentShader: /* glsl */`
+      varying float vRot, vSeed;
+      void main() {
+        vec2 p = gl_PointCoord - 0.5;
+        float c = cos(vRot), s = sin(vRot);
+        p = mat2(c, -s, s, c) * p;
+        float d = length(p * vec2(1.0, 2.0));
+        if (d > 0.5) discard;
+        gl_FragColor = vec4(mix(vec3(0.97, 0.76, 0.81), vec3(1.0, 0.95, 0.96), vSeed), smoothstep(0.5, 0.3, d) * 0.85);
+      }
+    `,
+  });
+  const pts = new THREE.Points(g, m);
+  pts.frustumCulled = false; pts.renderOrder = 6;
+  scene.add(pts);
+}
+
+// ================= 飘雪 =================
+{
+  const N = isSmall ? 600 : 1100;
+  const pp = [], ps = [];
+  for (let k = 0; k < N; k++) { pp.push(rand(-20, 20), rand(-5, 12), rand(-22, 9)); ps.push(Math.random()); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3));
+  g.setAttribute('aSeed', new THREE.Float32BufferAttribute(ps, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: shared, transparent: true, depthWrite: false,
+    vertexShader: /* glsl */`
+      attribute float aSeed;
+      uniform float uTime, uPR, uScale, uDrift;
+      varying float vSeed;
+      void main() {
+        vec3 p = position;
+        p.y = mod(p.y - uTime * (0.35 + aSeed * 0.45) + 5.0, 17.0) - 5.0;        // 往下飘，到底了从上面重新落
+        p.x += sin(uTime * (0.5 + aSeed) + aSeed * 30.0) * 0.6 + uDrift * 0.4 * (0.5 + aSeed);
+        p.x = mod(p.x + 20.0, 40.0) - 20.0;
+        p.z += cos(uTime * 0.4 + aSeed * 17.0) * 0.4;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float big = step(0.93, aSeed);                                             // 少数大雪花
+        gl_PointSize = (0.05 + aSeed * 0.07 + big * 0.12) * uPR * uScale / -mv.z;
+        vSeed = aSeed;
+      }
+    `,
+    fragmentShader: /* glsl */`
+      varying float vSeed;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float a = smoothstep(0.5, 0.1, d) * (0.65 + 0.35 * vSeed);
+        gl_FragColor = vec4(vec3(0.98, 0.985, 1.0), a);
+      }
+    `,
+  });
+  const pts = new THREE.Points(g, m);
+  pts.frustumCulled = false; pts.renderOrder = 7;
+  scene.add(pts);
+}
+
+// ================= 界面：大图查看器、猫脸卡片、提示 =================
+const $ = (s) => document.querySelector(s);
+// 大图预加载：手指 / 鼠标指到某朵照片花时就开始在后台加载
+const preloaded = new Map();
+function preload(url) {
+  if (!preloaded.has(url)) { const im = new Image(); im.decoding = 'async'; im.src = url; preloaded.set(url, im); }
+  return preloaded.get(url);
+}
+let lastHover = -1;
+function onHover(i) {
+  hoverU.value = i;
+  if (i >= 0 && i !== lastHover && !NO_PHOTO) preload(allPhotos[i].l);
+  lastHover = i;
+}
+const viewer = {
+  el: $('#viewer'), open: false, byPinch: false, list: [], pos: 0,
+  show(photoIdx, byPinch = false) {
+    const cat = allPhotos[photoIdx].cat;
+    this.list = [...Array(NP).keys()].filter((i) => allPhotos[i].cat === cat);
+    this.pos = this.list.indexOf(photoIdx);
+    this.render(); this.el.classList.add('open'); this.open = true; this.byPinch = byPinch;
+  },
+  render() {
+    const p = allPhotos[this.list[this.pos]];
+    const card = this.el.querySelector('.card'), img = this.el.querySelector('img');
+    this.el.querySelector('.nm').textContent = p.name;
+    this.el.querySelector('.ct').textContent = `${this.pos + 1} / ${this.list.length}`;
+    if (NO_PHOTO) { img.removeAttribute('src'); return; }
+    // 图片解码好再显示卡片，避免先空白再跳出
+    const tmp = preload(p.l);
+    card.style.visibility = 'hidden';
+    const done = () => { img.src = p.l; card.style.visibility = 'visible'; card.style.animation = 'none'; card.offsetHeight; card.style.animation = ''; };
+    (tmp.decode ? tmp.decode() : Promise.resolve()).then(done, done);
+    preload(allPhotos[this.list[(this.pos + 1) % this.list.length]].l);     // 顺便预载下一张
+  },
+  step(d) { this.pos = (this.pos + d + this.list.length) % this.list.length; this.render(); },
+  close() { this.el.classList.remove('open'); this.open = false; this.byPinch = false; },
+};
+viewer.el.addEventListener('click', (e) => { if (e.target === viewer.el) viewer.close(); });
+viewer.el.querySelector('.prev').onclick = () => viewer.step(-1);
+viewer.el.querySelector('.next').onclick = () => viewer.step(1);
+
+const catcard = $('#catcard');
+function showCatCard(ci) {
+  const c = cats[ci], p = c.photos[c.facePhoto ?? 0];
+  const img = catcard.querySelector('img');
+  if (NO_PHOTO) img.removeAttribute('src'); else img.src = c.local ? p.l : './cats/' + p.l;
+  catcard.querySelector('.nm').textContent = c.name;
+  catcard.classList.add('show');
+}
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ================= 状态：开场 → 花树 / 满天花 / 猫脸 =================
+// 开场：天上飘满花和照片花 → 约 1.2 秒后盘旋聚成花树（6 秒）→ 点亮星星，祝福淡入
+const titleEl = $('#title');
+// ================= 🐱 加入你的猫 =================
+const catPanel = setupPanel({ hasCats: cats.some((c) => c.local) });
+if (!REC) track('view');
+$('#cbtn').onclick = () => catPanel.open();
+
+// ================= 白天 / 夜晚 =================
+const blackoutEl = $('#blackout');
+let night = params.has('night') || (!params.has('day') && (REC || localStorage.getItem('catmas-night') !== '0'));   // 公开版默认夜晚
+const DAY_FOG = new THREE.Color('#e6c4c8'), NIGHT_FOG = new THREE.Color('#2b2540');
+function applyNight() {
+  document.body.classList.toggle('night', night);
+  const b = $('#nbtn'); b.textContent = night ? '☀️' : '🌙'; b.title = night ? '切换到白天' : '切换到夜晚';
+}
+shared.uNight.value = night ? 1 : 0;
+applyNight();
+$('#nbtn').onclick = () => { night = !night; applyNight(); try { localStorage.setItem('catmas-night', night ? '1' : '0'); } catch (e) {} };
+let mode = 'intro', startAt = performance.now(), curCat = -1, clockNow = 0;
+const tweens = {
+  form: { from: 0, to: 0, t0: 0, dur: 1 },
+  face: { from: 0, to: 0, t0: 0, dur: 1 },
+  swap: { from: 1, to: 1, t0: 0, dur: 1 },
+};
+const uOf = { form: shared.uForm, face: shared.uFace, swap: shared.uSwap };
+function tw(name, to, dur) { Object.assign(tweens[name], { from: uOf[name].value, to, t0: clockNow, dur }); }
+
+function goTree() {
+  if (mode === 'intro' || mode === 'tree') return;
+  if (shared.uForm.value < 0.02) assignPhotos();      // 照片花都在天上时，换一批上树
+  mode = 'tree';
+  tw('face', 0, 2.0); tw('form', 1, 2.2);
+  catcard.classList.remove('show');
+}
+function goSky() {
+  if (mode === 'intro' || mode === 'sky') return;
+  mode = 'sky';
+  tw('face', 0, 2.0); tw('form', 0, 1.8);
+  catcard.classList.remove('show');
+}
+async function goFace(ci) {
+  if (mode === 'intro' || !cats.length) return;
+  if (viewer.open) viewer.close();
+  const fd = await getFace(ci);
+  const fresh = mode !== 'face';
+  writeFace(fd, fresh);
+  if (fresh) { shared.uSwap.value = 1; tw('swap', 1, 0.1); tw('face', 1, 2.8); tw('form', 0, 1.8); }
+  else { shared.uSwap.value = 0; tw('swap', 1, 2.0); }
+  mode = 'face'; curCat = ci;
+  showCatCard(ci);
+}
+const nextCat = () => goFace((curCat + 1) % cats.length);
+
+$('#replay').onclick = () => {
+  viewer.close(); catcard.classList.remove('show');
+  mode = 'intro'; startAt = performance.now();
+  shared.uTreeRot.value = 0; shared.uForm.value = 0; shared.uFace.value = 0;
+  tw('face', 0, 0.1);
+  assignPhotos();
+};
+
+// ---- 键盘 & 鼠标 ----
+addEventListener('keydown', (e) => {
+  if (viewer.open) {
+    if (e.key === 'Escape') viewer.close();
+    if (e.key === 'ArrowLeft') viewer.step(-1);
+    if (e.key === 'ArrowRight') viewer.step(1);
+    return;
+  }
+  if (e.code === 'Space') { e.preventDefault(); mode === 'tree' ? goSky() : goTree(); }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= cats.length) goFace(n - 1);
+  if (e.key === 'Escape' && mode === 'face') goTree();
+});
+renderer.domElement.addEventListener('click', (e) => {
+  const i = pickPhoto(e.clientX, e.clientY);
+  if (i >= 0) viewer.show(i);
+});
+let lastHoverCheck = 0;
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (clockNow - lastHoverCheck < 0.08) return;
+  lastHoverCheck = clockNow;
+  const h = pickPhoto(e.clientX, e.clientY);
+  renderer.domElement.classList.toggle('hover', h >= 0);
+  if (!G.on) onHover(h);
+});
+const mouse = { x: 0, y: 0 };
+addEventListener('pointermove', (e) => {
+  mouse.x = (e.clientX / innerWidth - 0.5) * 2;
+  mouse.y = (e.clientY / innerHeight - 0.5) * 2;
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  shared.uScale.value = projScale();
+});
+
+// ================= 手势 + 识别猫（在后台线程里运行，不占用动画；画面只在本机处理，不上传）=================
+const G = {
+  on: false, worker: null, ready: null, busy: false, pending: false, video: $('#camvideo'),
+  lastRec: 0, lastDet: 0, catHits: 0, lastCat: -99,
+  cand: 'None', candSince: 0, stable: 'None', lastX: null,
+};
+let treeRotVel = 0, skyRotVel = 0, skyPush = 0, windBoost = 0, faceYawVel = 0, faceYawPush = 0;
+
+// 捏合看照片：不用瞄准，按打乱的顺序一张张看
+const photoOrder = [...Array(NP).keys()].sort(() => Math.random() - 0.5);
+let photoCursor = -1;
+function nextPhoto() {
+  if (!NP) return;
+  photoCursor = (photoCursor + 1) % NP;
+  viewer.show(photoOrder[photoCursor], true);
+  if (!NO_PHOTO) preload(allPhotos[photoOrder[(photoCursor + 1) % NP]].l);   // 预载下一张
+}
+
+function startWorker() {
+  if (G.ready) return G.ready;
+  G.worker = new Worker('./gesture-worker.js');
+  G.ready = new Promise((ok, fail) => {
+    G.worker.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === 'ready') ok();
+      else if (m.type === 'error') fail(new Error(m.message));
+      else if (m.type === 'result') { G.pending = false; handleResult(m); }
+    };
+    G.worker.onerror = (e) => fail(new Error(e.message || '后台线程出错'));
+  });
+  G.worker.postMessage({ type: 'init' });
+  return G.ready;
+}
+
+$('#gbtn').onclick = async () => {
+  const btn = $('#gbtn');
+  if (G.on) {                                       // 关闭：停掉摄像头
+    G.video.srcObject && G.video.srcObject.getTracks().forEach((t) => t.stop());
+    G.video.srcObject = null; G.on = false; G.stable = 'None'; G.cand = 'None';
+    btn.classList.remove('on'); btn.textContent = '✋'; btn.title = '开启手势';
+    return;
+  }
+  if (G.busy) return;
+  G.busy = true;
+  btn.textContent = '…';
+  try {
+    const [stream] = await Promise.all([
+      navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: 'user' }, audio: false }),
+      startWorker(),
+    ]);
+    G.video.srcObject = stream;
+    await G.video.play();
+    G.on = true; G.pending = false;
+    btn.textContent = '✋'; btn.classList.add('on'); btn.title = '关闭手势';
+  } catch (err) {
+    console.error(err);
+    btn.textContent = '✋';
+    if (G.worker && !G.on) { G.worker.terminate(); G.worker = null; G.ready = null; }
+    toast(err && err.name === 'NotAllowedError' ? '没有拿到摄像头权限' : '手势启动失败：' + (err && err.message ? err.message : err));
+  }
+  G.busy = false;
+};
+
+function onGesture(g) {
+  if (mode === 'intro') return;
+  if (viewer.open) {                                    // 正在看照片
+    if (g === 'Pinch') nextPhoto();                     // 再捏一下：下一张
+    else if (g === 'Open_Palm' || g === 'Closed_Fist') viewer.close();
+    return;
+  }
+  if (g === 'Open_Palm') { if (mode !== 'sky') goSky(); }
+  else if (g === 'Closed_Fist') goTree();
+  else if (g === 'Victory') { mode === 'face' ? nextCat() : goFace(curCat < 0 ? 0 : curCat); }
+  else if (g === 'Pinch') nextPhoto();
+}
+
+const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+function handleResult(m) {
+  const now = clockNow;
+  if (!G.on) return;
+  if (!m.hand) {
+    G.lastX = null; G.cand = 'None';
+  } else {
+    // m.hand 里依次是：手腕、拇指尖、食指中关节、食指尖、中指根
+    const [wrist, thumb, indexMid, indexTip, midBase] = m.hand;
+    let name = m.name || 'None';
+    const size = dist2(wrist, midBase);
+    const pinch = dist2(thumb, indexTip) / size < 0.3 && dist2(indexTip, wrist) > dist2(indexMid, wrist);
+    if (pinch && name !== 'Closed_Fist') name = 'Pinch';
+    if (name !== G.cand) { G.cand = name; G.candSince = now; }
+    const hold = name === 'Pinch' ? 0.15 : 0.25;          // 手势保持这么久才算数，避免误触
+    if (now - G.candSince > hold && G.stable !== name) { G.stable = name; onGesture(name); }
+    // 连续动作：张开手掌左右移动 = 吹风；竖食指左右移动 = 转树（画面是镜像的，x 要翻转）
+    const hx = 1 - midBase[0];
+    if (G.lastX !== null) {
+      const dx = hx - G.lastX;
+      if (G.stable === 'Open_Palm' && mode === 'sky') { skyRotVel += dx * 6; windBoost = Math.min(windBoost + Math.abs(dx) * 8, 1.5); }
+      if (G.stable === 'Pointing_Up' && mode === 'tree') treeRotVel += dx * 25;
+      if (G.stable === 'Pointing_Up' && mode === 'face') faceYawVel += dx * 14;   // 猫脸状态：竖食指左右移动 = 转猫头
+    }
+    G.lastX = hx;
+  }
+  if (m.cat !== undefined) {
+    G.catHits = m.cat ? G.catHits + 1 : 0;
+    if (G.catHits >= 2 && now - G.lastCat > 12 && mode !== 'intro' && !viewer.open) {
+      G.lastCat = now;
+      goFace(Math.floor(Math.random() * cats.length));
+    }
+  }
+}
+
+// 每秒约 14 次，把摄像头画面缩小后交给后台线程（上一帧没算完就跳过，不排队）
+function updateGestures(now) {
+  if (!G.on || G.pending || G.video.readyState < 2 || now - G.lastRec < 0.07) return;
+  G.lastRec = now; G.pending = true;
+  const cat = now - G.lastDet > 1.2;
+  if (cat) G.lastDet = now;
+  createImageBitmap(G.video, { resizeWidth: 320, resizeHeight: 240 })
+    .then((bitmap) => G.worker.postMessage({ type: 'frame', bitmap, ts: performance.now(), cat }, [bitmap]))
+    .catch(() => { G.pending = false; });
+}
+
+// ?sky / ?face=N：只用于检查，跳过开场
+if (params.has('sky') || params.has('face')) {
+  mode = 'sky'; titleEl.style.opacity = 1; camera.position.set(0, 1.5, 18.5);
+  if (params.has('face')) goFace((parseInt(params.get('face'), 10) || 1) - 1);
+}
+
+// ================= 每一帧 =================
+let pixelRatio = DPR;
+const perf = { t: 0, n: 0 };
+// 竖屏时镜头自动拉远，保证花树和树下 7 只小猫都在画面里
+camera.position.z = fitZ() + 2;
+if (REC) document.body.classList.add('rec');
+// 录制模式：开场多留一点满天花飘雪的时间，聚成树也稍慢一点
+// 录制时可以用网址参数调整：d = 满天花停留几秒，g = 聚成树用几秒，c = 小猫第几秒出场
+const INTRO_D = REC ? (+params.get('d') || 3.4) : 3.4, INTRO_G = REC ? (+params.get('g') || 3.6) : 3.0;
+const CATS_AT = REC && params.has('c') ? +params.get('c') : 0;
+let recT = 0;
+await Promise.race([photosReady, new Promise((ok) => setTimeout(ok, 6000))]);   // 照片准备好再开场，避免中途卡一下
+startAt = performance.now();
+const clock = new THREE.Clock();
+let last = 0, frameNo = 0;
+function frame() {
+  const now = REC ? recT : clock.getElapsedTime(), dt = REC ? 1 / 30 : Math.min(now - last, 0.1); last = now; clockNow = now;
+  shared.uTime.value = now;
+  const t = REC ? recT : (performance.now() - startAt) / 1000;
+  const endT = INTRO_D + INTRO_G;
+
+  let windTarget, camZ = fitZ(), camY = 1.5;
+  if (mode === 'intro') {
+    windTarget = 0.35 * (1 - ss(t, endT - 2, endT + 1));
+    shared.uReveal.value = Math.min(Math.max((t - 0.3) / (INTRO_D - 0.4), 0), 1);
+    blackoutEl.style.opacity = night ? 1 - ss(t, 0.15, 1.8) : 0;
+    shared.uForm.value = Math.min(Math.max((t - INTRO_D) / INTRO_G, 0), 1);
+    const k = ss(t, 0, endT + 0.5);
+    camZ = lerp(fitZ() + 2, fitZ(), k); camY = lerp(2.2, 1.5, k);
+    titleEl.style.opacity = ss(t, endT - 0.4, endT + 1.2);
+    if (t > endT + 0.2) {
+      mode = 'tree'; Object.assign(tweens.form, { from: 1, to: 1, t0: now, dur: 1 });
+      cats.forEach((c, i) => setTimeout(() => getFace(i), 1500 + i * 500));
+    }
+  } else {
+    shared.uReveal.value = 1; blackoutEl.style.opacity = 0;
+    titleEl.style.opacity = Math.min(1, (+titleEl.style.opacity || 0) + dt * 0.7);   // 开场结束后继续淡入到完全显示
+    windTarget = mode === 'sky' ? 0.35 : 0.2;
+    for (const name of ['form', 'face', 'swap']) {
+      const w = tweens[name];
+      uOf[name].value = lerp(w.from, w.to, Math.min((now - w.t0) / w.dur, 1));
+    }
+  }
+  updateGestures(now);
+  windBoost *= 0.96;
+  shared.uWind.value += (windTarget + windBoost - shared.uWind.value) * 0.05;
+  shared.uDrift.value += dt * (0.15 + shared.uWind.value * 1.4);
+  shared.uStar.value = ss(shared.uForm.value, 0.93, 1.0) * (1 - shared.uFace.value);
+  shared.uTreeRot.value += dt * 0.12 + treeRotVel * dt; treeRotVel *= 0.92;
+  skyPush += skyRotVel * dt; skyRotVel *= 0.95; skyPush *= 0.992;
+  shared.uSkyRot.value = now * 0.045 + skyPush;
+  shared.uNight.value += ((night ? 1 : 0) - shared.uNight.value) * Math.min(1, dt * 1.6);   // 白天⇄夜晚 慢慢过渡
+  shared.uFog.value.copy(DAY_FOG).lerp(NIGHT_FOG, shared.uNight.value);
+  faceYawPush += faceYawVel * dt; faceYawVel *= 0.9; faceYawPush = Math.max(-0.7, Math.min(0.7, faceYawPush)) * 0.996;
+  shared.uYaw.value = Math.sin(now * 0.3) * 0.55 + mouse.x * 0.25 + faceYawPush;
+  // 自动降画质：最近 2 秒平均每帧超过 25 毫秒，就降低一点清晰度
+  perf.t += dt; perf.n++;
+  if (perf.t > 2 && !REC) {
+    if (perf.t / perf.n > 0.025 && pixelRatio > 1) {
+      pixelRatio = Math.max(1, pixelRatio - 0.25);
+      renderer.setPixelRatio(pixelRatio); shared.uPR.value = pixelRatio;
+    }
+    perf.t = 0; perf.n = 0;
+  }
+
+  camera.position.x += (mouse.x * 1.0 - camera.position.x) * 0.03;
+  camera.position.y += (camY - mouse.y * 0.5 - camera.position.y) * 0.05;
+  camera.position.z += (camZ - camera.position.z) * 0.08;
+  camera.lookAt(0, PORTRAIT ? 1.3 : 0.7, 0);
+
+  if (!viewer.open || (frameNo++ % 3 === 0)) renderer.render(scene, camera);
+  if (!REC) requestAnimationFrame(frame);
+}
+if (REC) {
+  // 录制模式：Python 每调用一次 __step，时间前进 1/30 秒并画一帧；CSS 动画（小猫摇尾巴、云飘动）也同步到同一个时间
+  const syncCSS = () => {
+    for (const a of document.getAnimations()) {
+      if (a.__t0 === undefined) a.__t0 = a.animationName === 'cathop' ? recT : 0;
+      a.pause(); a.currentTime = Math.max(0, (recT - a.__t0) * 1000);
+    }
+  };
+  window.__step = (n = 1) => { for (let k = 0; k < n; k++) { recT += 1 / 30; frame(); } syncCSS(); };
+  window.__ready = true;
+} else frame();
+</script>
+</body>
+</html>
