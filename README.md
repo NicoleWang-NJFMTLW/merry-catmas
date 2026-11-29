@@ -42,6 +42,17 @@
 - 照片重新压缩时，拍摄地点等隐藏信息会被去掉
 - 网页只统计**数字**（打开次数、生成次数、猫和照片的数量），不收集名字、照片或任何个人信息。统计代码在 [`stats-worker/`](stats-worker/worker.js)
 
+## 🖥 桌面 mini 版（Mac）
+
+一棵透明背景的小花树，浮在你的电脑桌面最上层，一直下着雪。
+
+- **下载**：到 [Releases](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/latest) 下载 `Merry.Catmas_*.dmg`（约 10 MB）
+- **安装**：打开 dmg，把 Merry Catmas 拖进「应用程序」
+- **第一次打开**：因为没有付费做苹果签名，Mac 会提示"无法验证开发者"。请打开「系统设置 → 隐私与安全性」，在下面找到 Merry Catmas，点「仍要打开」。之后就能正常打开了
+- **用法**：按住拖动位置 · 双击散开 / 聚合 · 拖边缘改大小 · 鼠标移上去点右上角 × 关闭
+
+> 桌面版用的是系统自带的网页内核（Tauri），所以安装包很小、占内存也少。源码在 [`desktop/`](desktop/)。
+
 ## 💻 在自己电脑上运行
 
 需要一个本地网页服务器（直接双击 `index.html` 打不开）：
@@ -58,6 +69,7 @@ python3 -m http.server 8000
 
 - [Three.js](https://threejs.org/) —— 3D 画面：每朵花都是一个粒子，由自己写的着色器控制飞行、翻转、发光
 - [MediaPipe](https://developers.google.com/mediapipe) —— 手势识别、识别画面里的猫、抠出猫的轮廓（全部在浏览器本地运行）
+- [Tauri](https://tauri.app/) —— 桌面 mini 版
 - 花朵素材是用 Google Gemini 生成的莫奈风水彩花
 
 ## 📄 许可证 License
@@ -76,6 +88,8 @@ python3 -m http.server 8000
 - **Hand gestures** via webcam: open palm to scatter, fist to gather, ✌️ for cat faces, pinch to view photos
 
 **Privacy:** photos never leave your device. Everything runs locally in your browser and results are stored only in that browser (clear them anytime). Only anonymous counts (page views, number of generations) are collected — no names or photos.
+
+**Desktop mini (macOS):** a tiny transparent flower tree that floats above your desktop. Download the `.dmg` from [Releases](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/latest). The app is unsigned, so on first launch open *System Settings → Privacy & Security* and click *Open Anyway*. Drag to move, double-click to scatter / gather.
 
 **Run locally:** `python3 -m http.server 8000` in this folder, then open <http://localhost:8000>.
 

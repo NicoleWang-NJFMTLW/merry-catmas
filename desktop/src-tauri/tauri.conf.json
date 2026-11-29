@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Merry Catmas",
+  "version": "1.0.0",
+  "identifier": "io.github.nicolewang-njfmtlw.merrycatmas",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm run prepare-web",
+    "beforeDevCommand": "npm run prepare-web"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Merry Catmas",
+        "url": "index.html",
+        "width": 300,
+        "height": 410,
+        "minWidth": 160,
+        "minHeight": 220,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "resizable": true,
+        "shadow": false
+      }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "category": "Entertainment",
+    "shortDescription": "A floating 3D flower Christmas tree for your desktop",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+  }
+}

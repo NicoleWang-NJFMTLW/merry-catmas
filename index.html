@@ -89,6 +89,13 @@
   }
   .pill:hover { opacity: 1; }
   #replay { right: 14px; }
+  /* 桌面 mini 版：背景透明，只留花树和雪 */
+  html.mini, html.mini body { background: transparent !important; }
+  html.mini #halo, html.mini #clouds, html.mini #nightsky, html.mini #paper, html.mini #mist, html.mini #title, html.mini .pill { display: none !important; }
+  #minix { display: none; position: fixed; top: 6px; right: 8px; z-index: 30; width: 22px; height: 22px; border: none; border-radius: 50%;
+    background: rgba(40, 30, 60, 0.55); color: #fde; font-size: 14px; line-height: 22px; padding: 0; cursor: pointer; opacity: 0; transition: opacity .3s; }
+  html.mini #minix { display: block; }
+  html.mini body:hover #minix { opacity: 1; }
   body.rec .pill { display: none; }   /* 录制视频时隐藏按钮 */
   #gbtn { right: 56px; }
   #gbtn.on { opacity: .95; background: rgba(255, 214, 226, 0.65); }
@@ -172,6 +179,7 @@
 <div id="paper"></div>
 <div id="mist"></div>
 <button id="replay" class="pill" title="重播">↻</button>
+<button id="minix" title="关闭">×</button>
 <button id="gbtn" class="pill" title="开启手势">✋</button>
 <button id="nbtn" class="pill" title="切换到夜晚">🌙</button>
 <button id="cbtn" class="pill" title="加入你的猫">🐱</button>
@@ -209,6 +217,9 @@ const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.1, 1
 camera.position.set(0, 2.2, 20.5);
 
 const params = new URLSearchParams(location.search);
+// 桌面 mini 版：在 Tauri 桌面软件里打开时自动进入；浏览器里加 ?mini 也能预览
+const MINI = params.has('mini') || !!window.__TAURI_INTERNALS__;
+if (MINI) document.documentElement.classList.add('mini');
 const NO_PHOTO = params.has('nophoto');   // 检查用：不加载照片，猫脸用假数据
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = THREE.MathUtils.lerp;
@@ -394,7 +405,9 @@ hedgeLeafList.sort(byDepth); hedgeList.sort(byDepth);
 
 // 竖屏（手机、竖屏视频）：镜头自动拉远，保证花树和树下 7 只小猫都在画面里
 const PORTRAIT = camera.aspect < 1;
-const fitZ = () => Math.max(18.5, TREE_Z + 2.9 + 3.5 / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * camera.aspect));
+const fitZ = () => MINI
+  ? TREE_Z + Math.max(7.0 / Math.tan(THREE.MathUtils.degToRad(FOV / 2)), 3.9 / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * camera.aspect))
+  : Math.max(18.5, TREE_Z + 2.9 + 3.5 / (Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * camera.aspect));
 const CAM_Z0 = fitZ();
 // 近景花框：按实际镜头位置，贴在画面左右边缘
 const frontList = [];
@@ -413,6 +426,7 @@ frontList.sort(byDepth);
 // 满天花：分布在一个包围场景的立体空间里（以树后方一点为中心的"圆柱"，前后左右上下都有）
 const SKY_CZ = -2;            // 这团花的中心（z）
 function skySpot(rMin = 2.5, rMax = 17) {
+  if (MINI) { rMin = Math.min(rMin, 1.2); rMax = Math.min(rMax, 6.5); }
   for (;;) {
     const r = Math.sqrt(rand(rMin * rMin, rMax * rMax)), a = rand(-Math.PI, Math.PI);
     const x = Math.cos(a) * r, z = Math.sin(a) * r + SKY_CZ;
@@ -651,11 +665,15 @@ const loader = new THREE.TextureLoader();
 const load = (url) => new Promise((ok) => loader.load(url, (t) => { t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; ok(t); }));
 const [sharp, blur] = await Promise.all([load('./flowers/atlas.png'), load('./flowers/atlas_blur.png')]);
 
-flowerLayer(hedgeLeafList, blur, { order: 0, fogNear: 10, fogFar: 40, tint: 0.5, alpha: 0.95, soft: true });
-flowerLayer(hedgeList, blur,  { order: 1, fogNear: 10, fogFar: 40, tint: 0.45, alpha: 0.95, soft: true });
+if (!MINI) {   // mini 版不要花丛、花海、近景花框，只留花树
+  flowerLayer(hedgeLeafList, blur, { order: 0, fogNear: 10, fogFar: 40, tint: 0.5, alpha: 0.95, soft: true });
+  flowerLayer(hedgeList, blur,  { order: 1, fogNear: 10, fogFar: 40, tint: 0.45, alpha: 0.95, soft: true });
+}
 treeFlowers(treeList, sharp);
-flowerLayer(fieldList, sharp, { order: 3, fogNear: 12, fogFar: 27, tint: 0.35, nearFade: true });
-flowerLayer(frontList, blur,  { order: 9, fogNear: 99, fogFar: 100, alpha: 0.88, soft: true, sway: 0.6 });
+if (!MINI) {
+  flowerLayer(fieldList, sharp, { order: 3, fogNear: 12, fogFar: 27, tint: 0.35, nearFade: true });
+  flowerLayer(frontList, blur,  { order: 9, fogNear: 99, fogFar: 100, alpha: 0.88, soft: true, sway: 0.6 });
+}
 
 // ================= 猫猫数据 =================
 // 猫：优先用访问者自己在网页里加入的猫（存在这个浏览器里）；没有就看有没有 cats/cats.json；都没有就是一棵没有猫的花树
@@ -1342,9 +1360,17 @@ const catPanel = setupPanel({ hasCats: cats.some((c) => c.local) });
 if (!REC) track('view');
 $('#cbtn').onclick = () => catPanel.open();
 
+// ================= 桌面 mini 版的交互 =================
+if (MINI) {
+  const tauriWin = () => window.__TAURI__ && window.__TAURI__.window.getCurrentWindow();
+  renderer.domElement.addEventListener('mousedown', (e) => { if (e.button === 0 && e.detail === 1 && tauriWin()) tauriWin().startDragging(); });   // 按住拖动窗口
+  renderer.domElement.addEventListener('dblclick', () => { mode === 'tree' ? goSky() : goTree(); });                                               // 双击散开 / 聚合
+  $('#minix').onclick = () => (tauriWin() ? tauriWin().close() : ($('#minix').style.display = 'none'));
+}
+
 // ================= 白天 / 夜晚 =================
 const blackoutEl = $('#blackout');
-let night = params.has('night') || (!params.has('day') && (REC || localStorage.getItem('catmas-night') !== '0'));   // 公开版默认夜晚
+let night = MINI || params.has('night') || (!params.has('day') && (REC || localStorage.getItem('catmas-night') !== '0'));   // 公开版默认夜晚
 const DAY_FOG = new THREE.Color('#e6c4c8'), NIGHT_FOG = new THREE.Color('#2b2540');
 function applyNight() {
   document.body.classList.toggle('night', night);
@@ -1626,10 +1652,11 @@ function frame() {
     perf.t = 0; perf.n = 0;
   }
 
+  if (MINI) { mouse.x = 0; mouse.y = 0; }                // mini 版：拖动窗口时画面不跟着鼠标晃
   camera.position.x += (mouse.x * 1.0 - camera.position.x) * 0.03;
   camera.position.y += (camY - mouse.y * 0.5 - camera.position.y) * 0.05;
   camera.position.z += (camZ - camera.position.z) * 0.08;
-  camera.lookAt(0, PORTRAIT ? 1.3 : 0.7, 0);
+  camera.lookAt(0, MINI ? 1.2 : (PORTRAIT ? 1.3 : 0.7), 0);
 
   if (!viewer.open || (frameNo++ % 3 === 0)) renderer.render(scene, camera);
   if (!REC) requestAnimationFrame(frame);
