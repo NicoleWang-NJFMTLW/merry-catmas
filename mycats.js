@@ -1,7 +1,7 @@
 // 🐱 加入你的猫：在网页里选照片 → 在你自己的浏览器里处理 → 生成照片花和花瓣猫脸
 // 照片不会上传：处理用的是你设备的算力，结果只存在这个浏览器里（IndexedDB），随时可以清除。
 
-import { BREEDS, EYES, makeSpec, drawCat, photoColors } from './qcat.js';
+import { BREEDS, EYES, makeSpec, drawCat, photoColors } from './qcat.js?v=4';
 
 // ================= 使用统计：只发数字（打开次数、生成次数、猫和照片的数量），不发名字和照片 =================
 const STATS = 'https://merry-catmas-stats.cf-scholaros-overflow.workers.dev/hit';
@@ -32,6 +32,7 @@ async function dbDo(mode, fn) {
 const saveAll = (cats) => dbDo('readwrite', (st) => st.put(cats, 'all'));
 const readAll = () => dbDo('readonly', (st) => st.get('all'));
 export const clearMyCats = () => dbDo('readwrite', (st) => st.delete('all'));
+async function removeMyCat(k) { const all = (await readAll()) || []; all.splice(k, 1); await saveAll(all); }
 
 // 读出已经保存的猫，变成网页能直接用的格式
 export async function loadMyCats() {
@@ -49,7 +50,7 @@ let worker = null, ready = null, seq = 0;
 const waiting = new Map();
 function startWorker() {
   if (ready) return ready;
-  worker = new Worker('./photo-worker.js');
+  worker = new Worker('./photo-worker.js?v=4');
   worker.onmessage = (e) => { const w = waiting.get(e.data.id); if (w) { waiting.delete(e.data.id); e.data.error ? w.fail(new Error(e.data.error)) : w.ok(e.data); } };
   ready = call({ type: 'init' });
   return ready;
@@ -228,6 +229,10 @@ const css = `
 #mc .qprev { flex: 0 0 92px; height: 100px; background: linear-gradient(180deg, #2a2346, #4a3558); border-radius: 12px; display: flex; align-items: flex-end; justify-content: center; }
 #mc .qprev svg { width: 84px; height: 92px; }
 #mc .qopts { flex: 1; min-width: 0; }
+#mc .qcol { flex: 0 0 92px; }
+#mc .qnote { margin-top: 4px; text-align: center; font-size: 11px; color: #b08aa0; }
+#mc .mine { margin-bottom: 12px; }
+#mc .mine span:hover { background: #fde; }
 #mc .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
 #mc .chips span { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #f6e9ef; color: #8d5f74; cursor: pointer; border: 1px solid transparent; }
 #mc .chips span.on { background: #fff; border-color: #e08aae; color: #c0507f; }
@@ -235,7 +240,8 @@ const css = `
 #mc .lbl { font-size: 11px; color: #b79aab; margin: 2px 0 3px; }
 `;
 
-export function setupPanel({ hasCats }) {
+export function setupPanel({ myCats = [] }) {
+  const hasCats = myCats.length > 0;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const el = document.createElement('div');
   el.id = 'mc';
@@ -244,6 +250,7 @@ export function setupPanel({ hasCats }) {
       <h2>🐱 加入你的猫</h2>
       <p class="tip">选一个品种，树下就会多一只 Q 版的它；照片会变成飘在空中、挂在树上的照片花，「正脸」照还会拼成花瓣猫脸（比 ✌️ 或按数字键看）。每只猫最多 ${MAX_PER_CAT} 张照片。<br>
       照片只在你的浏览器里处理，<b>不会上传</b>到任何地方；结果只保存在这个浏览器里，随时可以清除。</p>
+      ${hasCats ? `<div class="mine"><div class="lbl">已经在树下的猫（新生成的会加在后面，最多 9 只）</div><div class="chips">${myCats.map((c, k) => `<span data-k="${k}">${c.name.replace(/[<>&"]/g, '')} ✕</span>`).join('')}</div></div>` : ''}
       <div class="cats"></div>
       <button class="add">＋ 再加一只猫</button>
       <div class="foot">
@@ -267,7 +274,7 @@ export function setupPanel({ hasCats }) {
       <div class="row"><input type="text" placeholder="猫的名字" maxlength="12"><button class="pick">选择照片</button><button class="del">删除</button></div>
       <input type="file" accept="image/*" multiple hidden>
       <div class="qrow">
-        <div class="qprev"></div>
+        <div class="qcol"><div class="qprev"></div><div class="qnote"></div></div>
         <div class="qopts">
           <div class="lbl">品种</div><div class="chips breeds"></div>
           <div class="lbl">眼睛</div><div class="chips eyes"></div>
@@ -276,7 +283,7 @@ export function setupPanel({ hasCats }) {
       </div>
       <div class="thumbs"></div>
       <div class="hint">也可以把照片直接拖到这个框里</div>`;
-    const qprev = card.querySelector('.qprev'), brEl = card.querySelector('.breeds'), eyEl = card.querySelector('.eyes'), moreEl = card.querySelector('.more');
+    const qnote = card.querySelector('.qnote'), qprev = card.querySelector('.qprev'), brEl = card.querySelector('.breeds'), eyEl = card.querySelector('.eyes'), moreEl = card.querySelector('.more');
     const EYE_OPTS = [...Object.entries(EYES).map(([k, v]) => [k, [k, k], v]), ['异色', ['蓝', '黄'], 'linear-gradient(90deg,#6fa6e0 50%,#e2c23a 50%)']];
     const curSpec = () => {
       const b = BREEDS.find((x) => x.id === ent.breed);
@@ -285,6 +292,7 @@ export function setupPanel({ hasCats }) {
     const renderQ = () => {
       const sp = curSpec();
       qprev.innerHTML = drawCat(sp, 'pv' + Math.random().toString(36).slice(2, 7));
+      qnote.textContent = ent.breed === 'photo' ? (ent.photoFur ? '已按照片配色' : '选照片后自动配色') : BREEDS.find((x) => x.id === ent.breed).name;
       brEl.innerHTML = BREEDS.map((b) => `<span data-id="${b.id}" class="${b.id === ent.breed ? 'on' : ''}">${b.name}</span>`).join('');
       const curEyes = (ent.eyes || BREEDS.find((x) => x.id === ent.breed).eyes).join();
       eyEl.innerHTML = EYE_OPTS.map(([k, pair, col]) => `<span data-e="${pair.join()}" class="${pair.join() === curEyes ? 'on' : ''}"><i style="background:${col}"></i>${k}</span>`).join('');
@@ -345,6 +353,12 @@ export function setupPanel({ hasCats }) {
   el.querySelector('.add').onclick = addCat;
   el.querySelector('.close').onclick = () => el.classList.remove('open');
   el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('open'); });
+  const mine = el.querySelector('.mine');
+  if (mine) mine.onclick = async (e) => {
+    const t = e.target.closest('span'); if (!t) return;
+    if (!confirmDel(t)) return;
+    await removeMyCat(+t.dataset.k); location.reload();
+  };
   const clr = el.querySelector('.clear');
   if (clr) clr.onclick = async () => { await clearMyCats(); location.reload(); };
 
@@ -397,6 +411,11 @@ export function setupPanel({ hasCats }) {
 
   addCat();
   return { open: () => el.classList.add('open') };
+}
+function confirmDel(t) {
+  if (t.dataset.sure) return true;
+  t.dataset.sure = '1'; t.textContent = '确认删除？';
+  return false;
 }
 // 正脸照处理失败时，用通用猫头形状（灰白色）
 async function makeFaceFallback() {

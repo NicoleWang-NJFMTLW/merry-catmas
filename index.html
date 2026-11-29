@@ -219,8 +219,8 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { loadMyCats, setupPanel, track } from './mycats.js';
-import { makeSpec, drawCat, lum } from './qcat.js';
+import { loadMyCats, setupPanel, track } from './mycats.js?v=4';   // ?v= 版本号：更新后改一下，浏览器就不会用旧缓存
+import { makeSpec, drawCat, lum } from './qcat.js?v=4';
 
 // ================= 基础场景 =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1375,7 +1375,7 @@ function toast(msg) {
 // 开场：天上飘满花和照片花 → 约 1.2 秒后盘旋聚成花树（6 秒）→ 点亮星星，祝福淡入
 const titleEl = $('#title');
 // ================= 🐱 加入你的猫 =================
-const catPanel = setupPanel({ hasCats: cats.some((c) => c.local) });
+const catPanel = setupPanel({ myCats: cats.filter((c) => c.local) });
 
 // ================= 树下的 Q 版小猫：访问者加入的每只猫，按品种画一只坐在树下 =================
 const sitLayer = document.getElementById('sitcats');
