@@ -68,6 +68,21 @@
   }
   #nbtn { right: 98px; }
   #cbtn { right: 140px; }
+  /* 树下的 Q 版小猫（按访问者选的品种画） */
+  #sitcats { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; }
+  .sitcat { position: absolute; left: 0; top: 0; will-change: transform; }
+  .sitcat svg { width: 100%; height: 100%; overflow: visible; }
+  .sitcat .bob { animation: catbob 2.4s ease-in-out infinite; transform-origin: 100px 210px; }
+  @keyframes catbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .sitcat .tail { animation: cattail 1.8s ease-in-out infinite; transform-origin: 140px 180px; }
+  @keyframes cattail { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+  .sitcat .blink { animation: catblink 5s infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes catblink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+  .sitcat.hop svg { animation: cathop .6s ease-out; }
+  @keyframes cathop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-22%); } }
+  body.night #sitcats { filter: drop-shadow(0 0 5px rgba(255, 205, 228, 0.8)); }
+  body.night .sitcat.gray svg { filter: drop-shadow(0 0 2px rgba(240, 244, 255, 1)) drop-shadow(0 0 7px rgba(215, 225, 255, 0.85)); }
+  body.night .sitcat::before { content: ''; position: absolute; left: -15%; right: -15%; bottom: -6%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 196, 222, 0.45), rgba(255, 196, 222, 0)); }
   #title {
     position: fixed; left: 0; right: 0; bottom: 3vh; z-index: 3;
     text-align: center; pointer-events: none; opacity: 0;
@@ -196,12 +211,14 @@
   <div class="legend">🖐 散开　✊ 聚合　☝️ 左右转树<br>✌️ 猫脸 / 下一只　🤏 摘照片</div>
 </div>
 <div id="cursor"></div>
+<div id="sitcats"></div>
 <div id="blackout"></div>
 <div id="title"><h1>Merry Catmas</h1></div>
 
 <script type="module">
 import * as THREE from 'three';
 import { loadMyCats, setupPanel, track } from './mycats.js';
+import { makeSpec, drawCat, lum } from './qcat.js';
 
 // ================= 基础场景 =================
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -1357,6 +1374,48 @@ function toast(msg) {
 const titleEl = $('#title');
 // ================= 🐱 加入你的猫 =================
 const catPanel = setupPanel({ hasCats: cats.some((c) => c.local) });
+
+// ================= 树下的 Q 版小猫：访问者加入的每只猫，按品种画一只坐在树下 =================
+const sitLayer = document.getElementById('sitcats');
+const sitCats = cats.slice(0, 9).map((c, i, arr) => {
+  const q = c.q || { breed: 'photo', opts: {} };
+  const spec = makeSpec(q.breed, q.opts);
+  const el = document.createElement('div');
+  const l = lum(spec.fur);
+  el.className = 'sitcat' + (l > 70 && l < 205 ? ' gray' : '');
+  el.innerHTML = drawCat(spec, 'sc' + i);
+  el.querySelectorAll('.bob, .tail, .blink').forEach((n) => (n.style.animationDelay = `${-i * 0.37}s`));
+  sitLayer.appendChild(el);
+  const gap = Math.min(PORTRAIT ? 0.98 : 1.5, (PORTRAIT ? 6.5 : 10) / Math.max(arr.length, 1));   // 横向等间距排开，猫多了就挤近一点
+  const x = (i - (arr.length - 1) / 2) * gap;
+  const z = TREE_Z + Math.sqrt(Math.max(0, 4.6 * 4.6 - x * x)) * 0.62 + (i % 2 ? -0.25 : 0.25);
+  return { el, x, z, y: GROUND + 0.12, s: q.opts.kitten ? 0.78 : 1 };
+});
+let sitShow = 0, nextHop = 3;
+const sitV = new THREE.Vector3();
+function updateSitCats(now) {
+  if (!sitCats.length || MINI) return;
+  const target = ss(shared.uForm.value, 0.92, 1.0) * (1 - shared.uFace.value);
+  sitShow += (target - sitShow) * 0.05;
+  sitLayer.style.opacity = sitShow;
+  if (sitShow < 0.01) return;
+  const H = PORTRAIT ? 1.05 : 1.45;
+  for (const c of sitCats) {
+    sitV.set(c.x, c.y, c.z);
+    const dist = sitV.distanceTo(camera.position);
+    sitV.project(camera);
+    const sx = (sitV.x + 1) / 2 * innerWidth, sy = (1 - sitV.y) / 2 * innerHeight;
+    const h = H * c.s * projScale() / dist;
+    c.el.style.transform = `translate(${sx - h * 0.45}px, ${sy - h + (1 - sitShow) * 30}px)`;
+    c.el.style.width = (h * 0.91) + 'px'; c.el.style.height = h + 'px';
+    c.el.style.zIndex = Math.round(1000 - dist * 10);
+  }
+  if (now > nextHop) {                                                   // 每隔几秒随机一只蹦一下
+    nextHop = now + rand(2.5, 5);
+    const c = sitCats[Math.floor(Math.random() * sitCats.length)].el;
+    c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop');
+  }
+}
 if (!REC) track('view');
 $('#cbtn').onclick = () => catPanel.open();
 
@@ -1657,6 +1716,7 @@ function frame() {
   camera.position.y += (camY - mouse.y * 0.5 - camera.position.y) * 0.05;
   camera.position.z += (camZ - camera.position.z) * 0.08;
   camera.lookAt(0, MINI ? 1.2 : (PORTRAIT ? 1.3 : 0.7), 0);
+  updateSitCats(now);
 
   if (!viewer.open || (frameNo++ % 3 === 0)) renderer.render(scene, camera);
   if (!REC) requestAnimationFrame(frame);

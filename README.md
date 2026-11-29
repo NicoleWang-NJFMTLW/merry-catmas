@@ -14,7 +14,7 @@
 - 🌸 **满天花 → 花树**：开场花朵在夜空里一朵朵亮起，再盘旋聚成一棵发光的花树，树顶开出一朵发光的白玫瑰
 - ❄️ **雪落在花园里**：飘雪、花上积雪、远处的花丛和月光
 - 🌙 / ☀️ **夜晚和白天**两种风格，右上角切换
-- 🐱 **放进你自己的猫**：选几张猫猫照片，它们会变成飘在空中、挂在树上的「照片花」，正脸照还会被拼成一张立体的**花瓣猫脸**
+- 🐱 **放进你自己的猫**：选一个品种，树下就会坐着一只 **Q 版的它**（摇尾巴、眨眼、偶尔蹦一下）；照片会变成飘在空中、挂在树上的「照片花」，正脸照还会被拼成一张立体的**花瓣猫脸**
 - ✋ **手势控制**（用电脑摄像头）：
 
 | 手势 | 效果 |
@@ -32,8 +32,9 @@
 
 1. 打开[网页](https://nicolewang-njfmtlw.github.io/merry-catmas/)，点右上角 **🐱**
 2. 写上猫的名字，点「选择照片」（或直接把照片拖进框里），每只猫最多 20 张
-3. 点一张照片设为「正脸」—— 脸正对镜头、光线亮、脸占画面大一些的效果最好
-4. 点「生成 ✨」，等几秒到几十秒
+3. **选品种**：英短蓝、英短金渐层、美短、狸花、橘猫、玳瑁、三花、奶牛猫、黑猫、白猫、布偶、暹罗、金吉拉、缅因，或者「按照片配色」自动取毛色；再挑眼睛颜色（可以选异色眼）、长毛 / 短毛、小奶猫。左边会实时预览 Q 版的样子
+4. 点一张照片设为「正脸」—— 脸正对镜头、光线亮、脸占画面大一些的效果最好
+5. 点「生成 ✨」，等几秒到几十秒。最多可以放 9 只猫
 
 ### 🔒 隐私
 
@@ -84,7 +85,7 @@ python3 -m http.server 8000
 
 - Flowers light up one by one in the night sky, then swirl together into a glowing flower tree
 - Day / night themes, falling snow, moonlight
-- **Add your own cats**: pick a few photos and they become "photo flowers"; the front-facing photo is turned into a 3D **petal cat face**
+- **Add your own cats**: pick a breed (British Shorthair, tabby, calico, tuxedo, ragdoll, Siamese…), eye color and fur length, and a chibi version of your cat sits under the tree; your photos become "photo flowers", and the front-facing photo is turned into a 3D **petal cat face**
 - **Hand gestures** via webcam: open palm to scatter, fist to gather, ✌️ for cat faces, pinch to view photos
 
 **Privacy:** photos never leave your device. Everything runs locally in your browser and results are stored only in that browser (clear them anytime). Only anonymous counts (page views, number of generations) are collected — no names or photos.
