@@ -8,7 +8,7 @@ export const EYES = {
 
 export const BREEDS = [
   { id: 'photo', name: '按照片配色', fur: '#d9d2cc', edge: '#ada39b', pattern: 'solid', eyes: ['黄', '黄'] },
-  { id: 'bsh-blue', name: '英短蓝', fur: '#c2cad9', edge: '#97a2b8', pattern: 'solid', eyes: ['橙', '橙'], chubby: true },
+  { id: 'bsh-blue', name: '英短蓝', fur: '#8e98ad', edge: '#68728a', pattern: 'solid', eyes: ['橙', '橙'], chubby: true },
   { id: 'bsh-gold', name: '英短金渐层', fur: '#f2dcaa', edge: '#c9a66b', pattern: 'shaded', stripe: '#b98d52', eyes: ['绿', '绿'], chubby: true },
   { id: 'ash', name: '美短', fur: '#dfe1e6', edge: '#a9adb6', pattern: 'tabby', stripe: '#4a4d55', eyes: ['绿', '绿'] },
   { id: 'tabby', name: '狸花', fur: '#b99a72', edge: '#8a6d4b', pattern: 'tabby', stripe: '#4b3a28', eyes: ['黄', '黄'] },

@@ -83,6 +83,8 @@
   body.night #sitcats { filter: drop-shadow(0 0 5px rgba(255, 205, 228, 0.8)); }
   body.night .sitcat.gray svg { filter: drop-shadow(0 0 2px rgba(240, 244, 255, 1)) drop-shadow(0 0 7px rgba(215, 225, 255, 0.85)); }
   body.night .sitcat::before { content: ''; position: absolute; left: -15%; right: -15%; bottom: -6%; height: 34%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 196, 222, 0.45), rgba(255, 196, 222, 0)); }
+  body.night .sitcat.gray { background: radial-gradient(ellipse 52% 46% at 50% 60%, rgba(255, 214, 232, 0.42), rgba(255, 214, 232, 0) 72%); }
+  body.night .sitcat.gray::before { height: 40%; background: radial-gradient(closest-side, rgba(255, 196, 222, 0.75), rgba(255, 196, 222, 0)); }
   #title {
     position: fixed; left: 0; right: 0; bottom: 3vh; z-index: 3;
     text-align: center; pointer-events: none; opacity: 0;
