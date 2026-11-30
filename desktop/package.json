@@ -1,7 +1,7 @@
 {
   "name": "merry-catmas-desktop",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scripts": {
     "prepare-web": "node prepare-web.mjs",
     "dev": "tauri dev",

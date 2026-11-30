@@ -3,7 +3,9 @@
 **一棵由上千朵花组成的 3D 圣诞树，飘着雪的夜晚花园 —— 还可以放进你自己的猫。**
 *A 3D Christmas tree made of a thousand flowers in a snowy night garden — and you can add your own cats.*
 
-### 👉 [在线体验 / Live demo](https://nicolewang-njfmtlw.github.io/merry-catmas/)
+### 👉 [在线体验 / Live demo](https://nicolewang-njfmtlw.github.io/merry-catmas/) · [下载桌面版 / Download](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/latest)
+
+![GitHub stars](https://img.shields.io/github/stars/NicoleWang-NJFMTLW/merry-catmas?style=flat&color=e59bbb) ![Downloads](https://img.shields.io/github/downloads/NicoleWang-NJFMTLW/merry-catmas/total?style=flat&color=b79be6&label=downloads)
 
 ![Merry Catmas](docs/preview.jpg)
 
@@ -43,13 +45,16 @@
 - 照片重新压缩时，拍摄地点等隐藏信息会被去掉
 - 网页只统计**数字**（打开次数、生成次数、猫和照片的数量），不收集名字、照片或任何个人信息。统计代码在 [`stats-worker/`](stats-worker/worker.js)
 
-## 🖥 桌面 mini 版（Mac）
+## 🖥 桌面 mini 版（Mac / Windows）
 
 一棵透明背景的小花树，浮在你的电脑桌面最上层，一直下着雪。
 
-- **下载**：到 [Releases](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/latest) 下载 `Merry.Catmas_*.dmg`（约 10 MB）
-- **安装**：打开 dmg，把 Merry Catmas 拖进「应用程序」
-- **第一次打开**：因为没有付费做苹果签名，Mac 会提示"无法验证开发者"。请打开「系统设置 → 隐私与安全性」，在下面找到 Merry Catmas，点「仍要打开」。之后就能正常打开了
+- **下载**：到 [Releases](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/latest) 下载
+  - Mac（苹果芯片和英特尔芯片都可以）：`Merry.Catmas_*_universal.dmg`，打开后把 Merry Catmas 拖进「应用程序」
+  - Windows 10 / 11：`Merry.Catmas_*_x64-setup.exe`，双击安装
+- **第一次打开**：因为没有付费做签名，系统会有安全提示
+  - Mac 提示"无法验证开发者"：打开「系统设置 → 隐私与安全性」，找到 Merry Catmas，点「仍要打开」
+  - Windows 提示"Windows 已保护你的电脑"：点「更多信息」→「仍要运行」
 - **用法**：按住拖动位置 · 双击散开 / 聚合 · 拖边缘改大小 · 鼠标移上去点右上角 × 关闭
 
 > 桌面版用的是系统自带的网页内核（Tauri），所以安装包很小、占内存也少。源码在 [`desktop/`](desktop/)。
@@ -90,7 +95,7 @@ python3 -m http.server 8000
 
 **Privacy:** photos never leave your device. Everything runs locally in your browser and results are stored only in that browser (clear them anytime). Only anonymous counts (page views, number of generations) are collected — no names or photos.
 
-**Desktop mini (macOS):** a tiny transparent flower tree that floats above your desktop. Download the `.dmg` from [Releases](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/latest). The app is unsigned, so on first launch open *System Settings → Privacy & Security* and click *Open Anyway*. Drag to move, double-click to scatter / gather.
+**Desktop mini (macOS & Windows):** a tiny transparent flower tree that floats above your desktop. Download from [Releases](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/latest): `.dmg` for macOS, `-setup.exe` for Windows. The app is unsigned: on macOS open *System Settings → Privacy & Security → Open Anyway*; on Windows click *More info → Run anyway*. Drag to move, double-click to scatter / gather.
 
 **Run locally:** `python3 -m http.server 8000` in this folder, then open <http://localhost:8000>.
 
