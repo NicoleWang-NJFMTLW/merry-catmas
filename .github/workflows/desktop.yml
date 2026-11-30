@@ -1,0 +1,70 @@
+# 自动打包桌面 mini 版：推送一个 v 开头的版本标签（比如 v1.0.1）时，
+# GitHub 会在云端的 Mac 和 Windows 电脑上分别打包，并把安装包放到 Releases 下载页
+name: Build desktop app
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            args: --target universal-apple-darwin
+          - platform: windows-latest
+            args: ''
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: '🎄 Merry Catmas ${{ github.ref_name }}'
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
+          releaseBody: |
+            ## 🖥 桌面 mini 版
+
+            一棵透明背景的发光小花树，浮在电脑桌面最上层，一直下着雪。
+
+            | 系统 | 下载 |
+            |---|---|
+            | **Mac**（苹果芯片和英特尔芯片都可以） | `Merry.Catmas_*_universal.dmg` |
+            | **Windows 10 / 11** | `Merry.Catmas_*_x64-setup.exe` |
+
+            **第一次打开会有安全提示**（没有付费做签名）：
+            - **Mac**：打开「系统设置 → 隐私与安全性」，找到 Merry Catmas，点「仍要打开」
+            - **Windows**：出现「Windows 已保护你的电脑」时，点「更多信息」→「仍要运行」
+
+            按住拖动位置 · 双击散开 / 聚合 · 拖边缘改大小 · 鼠标移上去点右上角 × 关闭
+
+            🌐 网页版（可以放进自己的猫）：https://nicolewang-njfmtlw.github.io/merry-catmas/
+
+            ---
+
+            **Desktop mini** — a tiny transparent flower tree floating above your desktop.
+            macOS (Apple Silicon & Intel): `.dmg` · Windows 10/11: `-setup.exe`.
+            The app is unsigned: on macOS open *System Settings → Privacy & Security → Open Anyway*; on Windows click *More info → Run anyway*.
