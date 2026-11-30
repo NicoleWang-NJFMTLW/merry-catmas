@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.1",
   "scripts": {
+    "tauri": "tauri",
     "prepare-web": "node prepare-web.mjs",
     "dev": "tauri dev",
     "build": "tauri build"
