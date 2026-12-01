@@ -35,9 +35,17 @@ jobs:
         working-directory: desktop
         run: npm ci
 
+      # 版本号（去掉标签前面的 v），用来拼出下载链接
+      - name: Version
+        shell: bash
+        run: echo "VER=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 自动更新的签名密钥（存在仓库的 Settings → Secrets 里）
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         with:
           projectPath: desktop
           tagName: ${{ github.ref_name }}
@@ -52,8 +60,8 @@ jobs:
 
             | 系统 | 下载 |
             |---|---|
-            | **Mac**（苹果芯片和英特尔芯片都可以） | `Merry.Catmas_*_universal.dmg` |
-            | **Windows 10 / 11** | `Merry.Catmas_*_x64-setup.exe` |
+            | **Mac**（苹果芯片和英特尔芯片都可以） | [⬇️ 下载 Mac 版（.dmg）](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/download/${{ github.ref_name }}/Merry.Catmas_${{ env.VER }}_universal.dmg) |
+            | **Windows 10 / 11** | [⬇️ 下载 Windows 版（.exe）](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/download/${{ github.ref_name }}/Merry.Catmas_${{ env.VER }}_x64-setup.exe) |
 
             **第一次打开会有安全提示**（没有付费做签名）：
             - **Mac**：打开「系统设置 → 隐私与安全性」，找到 Merry Catmas，点「仍要打开」
@@ -61,10 +69,14 @@ jobs:
 
             按住拖动位置 · 双击散开 / 聚合 · 拖边缘改大小 · 鼠标移上去点右上角 × 关闭
 
+            🎆 圣诞彩蛋：12 月 24 日晚 6 点到 25 日全天会放烟花（双击花树可以再放一场）
+
+            ✨ 从 v1.0.2 开始支持自动更新：有新版本时花树下方会出现提示，点一下就能更新
+
             🌐 网页版（可以放进自己的猫）：https://nicolewang-njfmtlw.github.io/merry-catmas/
 
             ---
 
             **Desktop mini** — a tiny transparent flower tree floating above your desktop.
-            macOS (Apple Silicon & Intel): `.dmg` · Windows 10/11: `-setup.exe`.
+            [⬇️ macOS .dmg](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/download/${{ github.ref_name }}/Merry.Catmas_${{ env.VER }}_universal.dmg) (Apple Silicon & Intel) · [⬇️ Windows .exe](https://github.com/NicoleWang-NJFMTLW/merry-catmas/releases/download/${{ github.ref_name }}/Merry.Catmas_${{ env.VER }}_x64-setup.exe) (Windows 10/11)
             The app is unsigned: on macOS open *System Settings → Privacy & Security → Open Anyway*; on Windows click *More info → Run anyway*.
