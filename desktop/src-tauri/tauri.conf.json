@@ -33,7 +33,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["dmg", "nsis"],
     "category": "Entertainment",
     "shortDescription": "A floating 3D flower Christmas tree for your desktop",
     "icon": [
