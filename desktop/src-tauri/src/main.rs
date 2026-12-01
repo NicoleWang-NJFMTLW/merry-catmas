@@ -3,6 +3,8 @@
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())   // 自动更新：检查 GitHub 上有没有新版本
+        .plugin(tauri_plugin_process::init())                     // 更新装好后重新打开
         .run(tauri::generate_context!())
         .expect("error while running Merry Catmas");
 }

@@ -1,6 +1,14 @@
 {
   "identifier": "default",
-  "description": "允许网页拖动窗口、关闭窗口",
-  "windows": ["main"],
-  "permissions": ["core:default", "core:window:allow-start-dragging", "core:window:allow-close"]
+  "description": "允许网页拖动窗口、关闭窗口、检查和安装更新",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-close",
+    "updater:default",
+    "process:allow-restart"
+  ]
 }

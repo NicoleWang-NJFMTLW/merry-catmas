@@ -1,6 +1,6 @@
 [package]
 name = "merry-catmas"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 
 [build-dependencies]
@@ -8,6 +8,8 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = ["macos-private-api"] }
+tauri-plugin-updater = "2"   # 自动更新
+tauri-plugin-process = "2"   # 更新完重新打开
 
 [profile.release]
 strip = true
